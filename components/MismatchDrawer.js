@@ -119,7 +119,7 @@ export default function MismatchDrawer({
             <div className={styles.modalOverlay} onClick={handleClose}>
                 <div className={styles.modal} onClick={e => e.stopPropagation()}>
                     <CloseButton onClick={handleClose} className={styles.closeButtonPosition} />
-                    <h3 className={styles.modalTitle}>Events Don't Match</h3>
+                    <h3 className={styles.modalTitle}>Different Events</h3>
                     {body}
                 </div>
             </div>
