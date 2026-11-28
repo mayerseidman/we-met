@@ -387,6 +387,7 @@
     color: $black;
     margin: 0.4rem 0 0.85rem; // tighter to avatar above, more space before meta row below
     letter-spacing: 0.5px;
+    overflow-wrap: anywhere;
 }
 
 .detailMetaRow {

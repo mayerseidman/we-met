@@ -22,6 +22,8 @@ import ConnectPopover from '../components/ConnectPopover';
 import { useAuth } from '../hooks/useAuth';
 import { useStorage } from '../hooks/useStorage';
 import Head from 'next/head'
+import MeetSync from '../components/MeetSync';
+
 import "../styles/globals.css";
 
 function MyApp({ Component, pageProps }) {
@@ -194,6 +196,7 @@ function MyApp({ Component, pageProps }) {
                     isHidden={isDropdownOpen}
                 />
             )}
+            <MeetSync user={user} />
             {showConnectDrawer && (
                 <ConnectPopover
                     onSelectAction={handleDrawerSelect}

@@ -44,6 +44,8 @@ export default function ScanQR({
     const [showWhatToDo, setShowWhatToDo] = useState(false);
     const scannerRef = useRef(null);
     const [duplicate, setDuplicate] = useState(null);
+    const [mismatch, setMismatch] = useState(null);
+    const mismatchResolvedRef = useRef(false);
 
     const userRef = useRef(user);
     const connectionsRef = useRef(connections);
@@ -61,6 +63,62 @@ export default function ScanQR({
     useEffect(() => { onScanSuccessRef.current = onScanSuccess }, [onScanSuccess]);
     useEffect(() => { onShowAlreadyConnectedRef.current = onShowAlreadyConnected }, [onShowAlreadyConnected]);
     useEffect(() => { addConnectionRef.current = addConnection }, [addConnection]);
+
+    const stripYear = (name = '') => name.replace(/\s\d{4}$/, '').trim();
+
+    const resumeScanner = async () => {
+        isProcessingRef.current = false;
+        setIsProcessing(false);
+        if (scannerRef.current) {
+            try { await scannerRef.current.resume(); } catch (e) {}
+        }
+    };
+
+    const saveConnection = async (newConnection) => {
+        try {
+            const success = await addConnectionRef.current(newConnection);
+            if (success) {
+                if (userRef.current) {
+                    const exists = await meetExists(
+                        userRef.current.id,
+                        newConnection.connectedUserId,
+                        newConnection.name,
+                        newConnection.phone
+                    );
+                    if (!exists) {
+                        saveMeet(userRef.current.id, newConnection).catch(err =>
+                            console.error('Failed to sync meet to Supabase:', err)
+                        );
+                    }
+                }
+                isProcessingRef.current = false;
+                setIsProcessing(false);
+                onScanSuccessRef.current && onScanSuccessRef.current(newConnection);
+            } else {
+                await resumeScanner();
+            }
+        } catch (err) {
+            console.error("Failed to save connection:", err);
+            await resumeScanner();
+        }
+    };
+
+    const handleMismatchSelect = (eventName) => {
+        mismatchResolvedRef.current = true;
+        const conn = { ...mismatch.connection, event: eventName };
+        setMismatch(null);
+        saveConnection(conn);
+    };
+
+    const handleMismatchClose = () => {
+        if (mismatchResolvedRef.current) {
+            mismatchResolvedRef.current = false;
+            return;
+        }
+        const conn = mismatch?.connection;
+        setMismatch(null);
+        if (conn) saveConnection(conn); // closed without picking → save under your event
+    };
 
     useEffect(() => {
         if (devMode.noProfile) return;
@@ -116,25 +174,13 @@ export default function ScanQR({
                     scannedAt: new Date().toISOString(),
                     qrData: decodedText,
                 };
-                const success = await addConnectionRef.current(newConnection);
-                if (success) {
-                    if (userRef.current) {
-                        const exists = await meetExists(
-                            userRef.current.id,
-                            newConnection.connectedUserId,
-                            newConnection.name,
-                            newConnection.phone
-                        );
-                        if (!exists) {
-                            saveMeet(userRef.current.id, newConnection).catch(err =>
-                                console.error('Failed to sync meet to Supabase:', err)
-                            );
-                        }
-                    }
-                    isProcessingRef.current = false;
-                    setIsProcessing(false);
-                    onScanSuccessRef.current && onScanSuccessRef.current(newConnection);
+                const theirEvent = connectionData.event || connectionData.e || connectionData.ev || null;
+                const myEvent = selectedEventRef.current;
+                if (theirEvent && myEvent && stripYear(theirEvent) !== stripYear(myEvent)) {
+                    setMismatch({ connection: newConnection, scannedEvent: theirEvent });
+                    return; // stays paused until they pick an event in the drawer
                 }
+                await saveConnection(newConnection);
             } catch (err) {
                 console.error("Failed to process QR:", err);
                 isProcessingRef.current = false;
@@ -261,13 +307,14 @@ export default function ScanQR({
                 />
             )}
 
-            {devMode.mismatch && (
+            {(devMode.mismatch || mismatch) && (
                 <MismatchDrawer
-                    scannerName="Big Maestro"
-                    scannedEvent="Afrikaburn"
+                    scannerName={mismatch ? mismatch.connection.name : "Big Maestro"}
+                    scannedEvent={mismatch ? mismatch.scannedEvent : "Afrikaburn"}
+                    scannerPhoto={mismatch ? mismatch.connection.photo : null}
                     selectedEvent={selectedEvent || "Burning Man"}
-                    onSelect={onEventChange}
-                    onClose={onCloseMismatch}
+                    onSelect={mismatch ? handleMismatchSelect : onEventChange}
+                    onClose={mismatch ? handleMismatchClose : onCloseMismatch}
                     isModal={!isMobile}
                 />
             )}

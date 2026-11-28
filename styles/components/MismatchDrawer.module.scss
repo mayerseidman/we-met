@@ -174,7 +174,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem $spacing-md;
-    border-bottom: 1.5px solid rgba($black, 0.1);
+    border-bottom: 1px solid rgba($black, 0.1);
     flex-shrink: 0;
     background: $white;
     @media (max-width: 480px) {
@@ -220,6 +220,8 @@
 .eventList {
     overflow-y: auto;
     padding: $spacing-sm;
+    padding-left: 0;
+    padding-right: 0;
     flex: 1;
 }
 
@@ -363,4 +365,127 @@
     margin: 0 0 $spacing-sm;
     color: $black;
     padding-left: 0.5rem;
+}
+// ── Two-choice layout ───────────────────────────────
+.summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    background: rgba($orange, 0.08);
+    border: 1.5px solid rgba($black, 0.12);
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    > :first-child { flex-shrink: 0; }
+}
+
+.summaryText {
+    min-width: 0;
+
+    p {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: $dark-gray;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        color: $black;
+        font-weight: 700;
+    }
+}
+
+.choiceLabel {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: $dark-gray;
+    margin-bottom: -5px;
+}
+
+.choices {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+.choiceTile {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    padding: 14px 16px;
+    background: $white;
+    border: 2px solid $black;
+    border-radius: 6px;
+    box-shadow: $shadow-small;
+    font-family: $font-mono;
+    text-align: left;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+
+    &:hover {
+        border-color: $orange;
+        transform: translate(-1px, -1px);
+    }
+
+    &:active {
+        transform: translate(1px, 1px);
+        box-shadow: none;
+    }
+}
+
+.choiceName {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $black;
+}
+
+.choiceHint {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $dark-gray;
+}
+
+.otherLink {
+    background: none;
+    border: none;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $dark-gray;
+    text-decoration: underline;
+    cursor: pointer;
+    color: $orange;
+    text-align: left;
+
+    &:hover {
+        color: $black;
+    }
+}
+
+.allEvents {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+.drawerBody {
+    padding: 0 $spacing-md $spacing-xl;
+    overflow-y: auto;
+}
+.allEvents .eventList,
+.allEvents .drawerEventList {
+    max-height: 38vh;
+    overflow-y: auto;
+}
+
+.allEvents .eventItem:hover,
+.allEvents .drawerEventItem:hover {
+    background: $white;
+    border-color: $orange;
 }

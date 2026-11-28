@@ -8,6 +8,7 @@ import ScanQR from "../components/ScanQR";
 import ShowQR from "../components/ShowQR";
 import DevModeToggle from "../components/profile/DevModeToggle";
 import ScanSuccessModal from "../components/ScanSuccessModal";
+import { EVENTS } from "../constants/events";
 
 import styles from "../styles/pages/Connect.module.scss";
 
@@ -71,10 +72,12 @@ export default function ConnectPage({ onDropdownToggle }) {
     const { profile, isReady } = useStorage();
     const [showEventDrawer, setShowEventDrawer] = useState(false);
     const [selectedEvent, setSelectedEvent] = useState(() => {
+        const DEFAULT_EVENT = "Burning Man";
         if (typeof window !== 'undefined') {
-            return localStorage.getItem('selectedEvent') || "Burning Man 2026";
+            const saved = localStorage.getItem('selectedEvent');
+            if (saved && EVENTS.some(e => e.name === saved)) return saved;
         }
-        return "Burning Man 2026";
+        return DEFAULT_EVENT;
     });
     const [isMobile, setIsMobile] = useState(false);
     const [devMode, setDevMode] = useState(DEV_DEFAULT);

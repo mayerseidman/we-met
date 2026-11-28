@@ -1,64 +1,31 @@
 import { useState, useRef, useEffect } from "react";
 import CloseButton from "../components/CloseButton";
+import Avatar from "./Avatar";
 import styles from "../styles/components/MismatchDrawer.module.scss";
 import { EVENTS, formatEvent } from "../constants/events";
 
-const CircleCheck = () => (
-    <svg className={styles.checkmark} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width={20} height={20}>
-        <path d="M4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12ZM12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM17.4571 9.45711L16.0429 8.04289L11 13.0858L8.20711 10.2929L6.79289 11.7071L11 15.9142L17.4571 9.45711Z"/>
-    </svg>
-);
-
-const SearchBar = ({ search, setSearch, searchRef }) => (
-    <div className={styles.searchWrapper}>
-        <svg className={styles.searchIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input
-            ref={searchRef}
-            className={styles.searchInput}
-            type="text"
-            placeholder="Search..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-        />
-        {search && (
-            <button className={styles.searchClear} onClick={() => setSearch("")}>✕</button>
-        )}
-    </div>
-);
-
-const Description = ({ scannerName, scannedEvent, selectedEvent, styles }) => (
-    <div className={styles.descriptionBlock}>
-        <p className={styles.description}>
-            You scanned <strong className={styles.highlight}>{scannerName}</strong> at{" "}
-            <strong className={styles.highlight}>{scannedEvent}</strong>, but your current event is set to{" "}
-            <strong className={styles.highlight}>{selectedEvent}</strong>.
-        </p>
-        <p className={styles.descriptionQuestion}>Where should they be saved?</p>
-    </div>
-);
+const cleanEvent = (name = '') => name.replace(/\s\d{4}$/, '').trim();
 
 export default function MismatchDrawer({
     scannerName,
+    scannerPhoto,
     scannedEvent,
     selectedEvent,
     onSelect,
     onClose,
     isModal = false,
 }) {
-    const [localEvent, setLocalEvent] = useState(selectedEvent);
     const [closing, setClosing] = useState(false);
+    const [showAll, setShowAll] = useState(false);
     const [search, setSearch] = useState("");
     const searchRef = useRef(null);
 
-    useEffect(() => {
-        setTimeout(() => searchRef.current?.focus(), 300);
-    }, []);
+    const theirEvent = cleanEvent(scannedEvent);
+    const myEvent = cleanEvent(selectedEvent);
 
     useEffect(() => {
-        setLocalEvent(selectedEvent);
-    }, [selectedEvent]);
+        if (showAll) setTimeout(() => searchRef.current?.focus(), 50);
+    }, [showAll]);
 
     const filteredEvents = EVENTS.filter(event =>
         event.name.toLowerCase().includes(search.toLowerCase())
@@ -70,7 +37,6 @@ export default function MismatchDrawer({
     };
 
     const handleSelect = (label) => {
-        setLocalEvent(label);
         setClosing(true);
         setTimeout(() => {
             onSelect(label);
@@ -78,54 +44,74 @@ export default function MismatchDrawer({
         }, 280);
     };
 
-    const ModalEventList = () => (
-        <div className={styles.eventContainer}>
-            <SearchBar search={search} setSearch={setSearch} searchRef={searchRef} />
-            <div className={styles.eventList}>
-                {filteredEvents.length === 0 ? (
-                    <div className={styles.noResults}>No events found</div>
-                ) : (
-                    filteredEvents.map((event) => {
-                        const label = formatEvent(event);
-                        return (
-                            <button
-                                key={event.name}
-                                className={`${styles.eventItem} ${localEvent === label ? styles.selected : ''}`}
-                                onClick={() => handleSelect(label)}
-                            >
-                                <span className={styles.eventName}>{label}</span>
-                                {localEvent === label && <CircleCheck />}
-                            </button>
-                        );
-                    })
-                )}
+    const body = (
+        <>
+            <div className={styles.summary}>
+                <Avatar src={scannerPhoto} name={scannerName} size={44} />
+                <div className={styles.summaryText}>
+                    <p><strong>{scannerName}</strong>&apos;s event is set to <strong>{theirEvent}</strong>, yours is <strong>{myEvent}</strong>.</p>
+                </div>
             </div>
-        </div>
-    );
 
-    const DrawerEventList = () => (
-        <div className={styles.drawerEventSection}>
-            <SearchBar search={search} setSearch={setSearch} searchRef={searchRef} />
-            <div className={styles.drawerEventList}>
-                {filteredEvents.length === 0 ? (
-                    <div className={styles.noResults}>No events found</div>
-                ) : (
-                    filteredEvents.map((event) => {
-                        const label = formatEvent(event);
-                        return (
-                            <button
-                                key={event.name}
-                                className={`${styles.drawerEventItem} ${localEvent === label ? styles.drawerSelected : ''}`}
-                                onClick={() => handleSelect(label)}
-                            >
-                                <span className={styles.eventName}>{label}</span>
-                                {localEvent === label && <CircleCheck />}
-                            </button>
-                        );
-                    })
-                )}
-            </div>
-        </div>
+            {!showAll ? (
+                <>
+                    <div className={styles.choiceLabel}>Save them under</div>
+                    <div className={styles.choices}>
+                        <button className={styles.choiceTile} onClick={() => handleSelect(theirEvent)}>
+                            <span className={styles.choiceName}>{theirEvent}</span>
+                            <span className={styles.choiceHint}>(their event)</span>
+                        </button>
+                        <button className={styles.choiceTile} onClick={() => handleSelect(myEvent)}>
+                            <span className={styles.choiceName}>{myEvent}</span>
+                            <span className={styles.choiceHint}>(your event)</span>
+                        </button>
+                    </div>
+                    <button className={styles.otherLink} onClick={() => setShowAll(true)}>
+                        Find Different Event
+                    </button>
+                </>
+            ) : (
+                <div className={styles.allEvents}>
+                    <div className={styles.searchWrapper}>
+                        <svg className={styles.searchIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input
+                            ref={searchRef}
+                            className={styles.searchInput}
+                            type="text"
+                            placeholder="Search events..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                        {search && (
+                            <button className={styles.searchClear} onClick={() => setSearch("")}>✕</button>
+                        )}
+                    </div>
+                    <div className={isModal ? styles.eventList : styles.drawerEventList}>
+                        {filteredEvents.length === 0 ? (
+                            <div className={styles.noResults}>No events found</div>
+                        ) : (
+                            filteredEvents.map((event) => {
+                                const label = formatEvent(event);
+                                return (
+                                    <button
+                                        key={event.name}
+                                        className={isModal ? styles.eventItem : styles.drawerEventItem}
+                                        onClick={() => handleSelect(label)}
+                                    >
+                                        <span className={styles.eventName}>{label}</span>
+                                    </button>
+                                );
+                            })
+                        )}
+                    </div>
+                    <button className={styles.otherLink} onClick={() => { setShowAll(false); setSearch(""); }}>
+                        Back
+                    </button>
+                </div>
+            )}
+        </>
     );
 
     if (isModal) {
@@ -133,9 +119,8 @@ export default function MismatchDrawer({
             <div className={styles.modalOverlay} onClick={handleClose}>
                 <div className={styles.modal} onClick={e => e.stopPropagation()}>
                     <CloseButton onClick={handleClose} className={styles.closeButtonPosition} />
-                    <h3 className={styles.modalTitle}>Wrong Event?</h3>
-                    <Description scannerName={scannerName} scannedEvent={scannedEvent} selectedEvent={selectedEvent} styles={styles} />
-                    <ModalEventList />
+                    <h3 className={styles.modalTitle}>Events Don't Match</h3>
+                    {body}
                 </div>
             </div>
         );
@@ -146,11 +131,10 @@ export default function MismatchDrawer({
             <div className={`${styles.backdrop} ${closing ? styles.backdropClosing : ''}`} onClick={handleClose} />
             <div className={`${styles.drawer} ${closing ? styles.drawerClosing : ''}`}>
                 <div className={styles.header}>
-                    <h3 className={styles.title}>Wrong Event?</h3>
+                    <h3 className={styles.title}>Different events</h3>
                     <CloseButton onClick={handleClose} className={styles.closeButtonPosition} />
                 </div>
-                <Description scannerName={scannerName} scannedEvent={scannedEvent} selectedEvent={selectedEvent} styles={styles} />
-                <DrawerEventList />
+                <div className={styles.drawerBody}>{body}</div>
             </div>
         </>
     );
