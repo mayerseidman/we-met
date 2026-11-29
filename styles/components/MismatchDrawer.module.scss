@@ -176,11 +176,11 @@
     padding: 0.75rem $spacing-md;
     border-bottom: 1px solid rgba($black, 0.1);
     flex-shrink: 0;
-    background: $white;
-    @media (max-width: 480px) {
+    /*background: $white;*/
+    /*@media (max-width: 480px) {
         margin-left: 1.5rem;
         margin-right: 1.5rem;
-    }
+    }*/
 }
 
 .searchIcon {
@@ -324,7 +324,6 @@
 .drawerEventList {
     overflow-y: auto;
     flex: 1;
-    padding-bottom: 80px;
 }
 
 .drawerEventItem {
@@ -475,7 +474,12 @@
 }
 
 .drawerBody {
-    padding: 0 $spacing-md $spacing-xl;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    padding: $spacing-md $spacing-md $spacing-xl;
     overflow-y: auto;
 }
 .allEvents .eventList,
@@ -489,3 +493,5 @@
     background: $white;
     border-color: $orange;
 }
+.backdrop { z-index: 1100; }
+.drawer { z-index: 1101; }

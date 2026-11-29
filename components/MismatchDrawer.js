@@ -131,7 +131,7 @@ export default function MismatchDrawer({
             <div className={`${styles.backdrop} ${closing ? styles.backdropClosing : ''}`} onClick={handleClose} />
             <div className={`${styles.drawer} ${closing ? styles.drawerClosing : ''}`}>
                 <div className={styles.header}>
-                    <h3 className={styles.title}>Different events</h3>
+                    <h3 className={styles.title}>Different Events</h3>
                     <CloseButton onClick={handleClose} className={styles.closeButtonPosition} />
                 </div>
                 <div className={styles.drawerBody}>{body}</div>

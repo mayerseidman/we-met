@@ -31,6 +31,15 @@ export function useStorage() {
         };
         initStorage();
     }, []);
+
+    useEffect(() => {
+        const reload = async () => {
+            const data = await storageManager.getConnections();
+            setConnections(data);
+        };
+        window.addEventListener('wemet:connections-updated', reload);
+        return () => window.removeEventListener('wemet:connections-updated', reload);
+    }, []);
    
 
     const addConnection = async (connectionData) => {
