@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from 'next/router';
 
-import Toast from '../components/Toast';
-import { useToast } from '../hooks/useToast';
+import { toast } from '../lib/toast';
 
 import Header from "../components/Header";
 import ProfileView from "../components/ProfileView";
@@ -56,7 +55,6 @@ export default function ProfilePage({ user, authLoading }) {
     });
 
     const isSavingRef = useRef(false)
-    const { toastMessage, toastVisible, showToast, hideToast } = useToast()
     const [touched, setTouched] = useState({});
 
     const handleBlur = (field) => {
@@ -146,7 +144,7 @@ export default function ProfilePage({ user, authLoading }) {
         if (!file) return;
 
         if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
-            showToast('Please choose a JPG, PNG or WebP file.');
+            toast('Please choose a JPG, PNG or WebP file.');
             e.target.value = '';
             return;
         }
@@ -212,8 +210,8 @@ export default function ProfilePage({ user, authLoading }) {
                     setShowErrors(false)
                     setTimeout(() => setIsEditing(false), 1200)
                     setTimeout(() => {
-                        if (wasNewProfile) showToast('Profile Created! 🎉')
-                        else showToast('Profile Updated! ✨')
+                        if (wasNewProfile) toast('Profile Created! 🎉')
+                        else toast('Profile Updated! ✨')
                     }, 1400)
 
                     setTimeout(() => {
@@ -309,7 +307,6 @@ export default function ProfilePage({ user, authLoading }) {
                     />
                 )}
             </div>
-            <Toast message={toastMessage} visible={toastVisible} onHide={hideToast} />
         </div>
     );
 }

@@ -62,8 +62,6 @@
     text-align: center;
     margin: 0 0 $spacing-xl;
     line-height: 1.65;
-    padding-left: 8px;
-    padding-right: 8px;
     strong {
         color: $dark-gray;
         font-weight: 700;
@@ -96,7 +94,7 @@
 }
 
 // ── Error ─────────────────────────────────────────────────────
-.error {
+/*.error {
     color: #e53e3e;
     font-size: 0.875rem;
     font-weight: 600;
@@ -105,6 +103,14 @@
     background: #fff5f5;
     border: 1.5px solid #e53e3e;
     border-radius: 2px;
+}*/
+
+.error {
+    color: #e53e3e;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin: 0;
+    margin: calc(-1 * #{$spacing-lg} + 12px) 0 0;
 }
 
 // ── Submit Button ─────────────────────────────────────────────

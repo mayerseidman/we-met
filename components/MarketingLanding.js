@@ -471,7 +471,7 @@ export default function MarketingLanding() {
     };
 
     const handleGetStarted = () => router.push('/profile?from=landing');
-    const handleSignIn = () => router.push('/auth');
+    const handleSignIn = () => router.push('/auth?mode=signin');
 
     const [stepsRef, stepsInView] = useInView();
     const [featuresRef, featuresInView] = useInView();

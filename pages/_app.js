@@ -23,6 +23,8 @@ import { useAuth } from '../hooks/useAuth';
 import { useStorage } from '../hooks/useStorage';
 import Head from 'next/head'
 import MeetSync from '../components/MeetSync';
+import Toast from '../components/Toast';
+import { useToast } from '../hooks/useToast';
 
 import "../styles/globals.css";
 
@@ -33,6 +35,18 @@ function MyApp({ Component, pageProps }) {
     const [mounted, setMounted] = useState(false);
     const [showConnectDrawer, setShowConnectDrawer] = useState(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    const { toastMessage, toastVisible, showToast, hideToast } = useToast();
+
+    useEffect(() => {
+        const onToast = (e) => {
+            const { message, delay } = e.detail || {};
+            if (!message) return;
+            setTimeout(() => showToast(message), delay || 0);
+        };
+        window.addEventListener('wemet:toast', onToast);
+        return () => window.removeEventListener('wemet:toast', onToast);
+    }, []);
 
     const isPendingProfileSync = router.pathname === '/' && (authLoading || (user && !profileSynced))
     const isHomeRedirecting = router.pathname === '/' && !authLoading && isReady && profileSynced && (profile || user)
@@ -197,6 +211,7 @@ function MyApp({ Component, pageProps }) {
                 />
             )}
             <MeetSync user={user} />
+            <Toast message={toastMessage} visible={toastVisible} onHide={hideToast} />
             {showConnectDrawer && (
                 <ConnectPopover
                     onSelectAction={handleDrawerSelect}

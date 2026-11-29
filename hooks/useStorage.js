@@ -34,8 +34,12 @@ export function useStorage() {
 
     useEffect(() => {
         const reload = async () => {
-            const data = await storageManager.getConnections();
+            const [data, prof] = await Promise.all([
+                storageManager.getConnections(),
+                storageManager.getProfile(),
+            ]);
             setConnections(data);
+            setProfile(prof);
         };
         window.addEventListener('wemet:connections-updated', reload);
         return () => window.removeEventListener('wemet:connections-updated', reload);

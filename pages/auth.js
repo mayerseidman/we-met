@@ -1,16 +1,26 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { signUp, signIn, resetPassword } from '../lib/auth'
-import Toast from '../components/Toast'
-import { useToast } from '../hooks/useToast'
+import { toast } from '../lib/toast'
+import { restoreProfile } from '../lib/restoreProfile'
 import styles from '../styles/pages/Auth.module.scss'
 
 const POP = '/icons/pop'
 
+// Turn Supabase's technical errors into friendly ones
+const friendlyError = (message = '') => {
+    const m = message.toLowerCase()
+    if (m.includes('invalid login')) return "Email or password doesn't match, try again :)"
+    if (m.includes('email not confirmed')) return 'Almost there! Confirm your email first, check your inbox :)'
+    if (m.includes('already registered') || m.includes('already been registered')) return 'That email already has an account, try signing in :)'
+    if (m.includes('password should be')) return 'Password needs at least 6 characters :)'
+    if (m.includes('rate limit')) return 'Too many tries, give it a minute and try again'
+    if (m.includes('fetch') || m.includes('network')) return "Can't connect right now, try again when you're online"
+    return 'Something went wrong, try again :)'
+}
+
 export default function AuthPage() {
     const router = useRouter()
-    const { toastMessage, toastVisible, showToast, hideToast } = useToast()
-
     const [resetSent, setResetSent] = useState(false);
     const [mode, setMode] = useState('signup')
     const [email, setEmail] = useState('')
@@ -37,23 +47,24 @@ export default function AuthPage() {
             : await signIn(email, password)
 
         if (error) {
-            setError(error.message)
+            setError(friendlyError(error.message))
             setLoading(false)
             return
         }
 
         if (mode === 'signup') {
-            showToast('Account created! 🎉')
             setVerificationSent(true)
             setLoading(false)
             return
         }
 
-        showToast('👋 Welcome back! ')
-        setTimeout(() => {
-            const redirectTo = router.query.redirect || '/'
-            router.push(redirectTo)
-        }, 1500)
+        if (data?.user?.id) {
+            try { await restoreProfile(data.user.id) } catch (err) { console.error('Profile restore failed:', err) }
+        }
+
+        toast('👋 Welcome Back!', { delay: 500 })
+        const redirectTo = router.query.redirect || '/'
+        router.push(redirectTo)
     }
 
     const handleForgotPassword = async (e) => {
@@ -202,15 +213,15 @@ export default function AuthPage() {
                                         setError(null)
                                     }}
                                 >
-                                    Forgot password?
+                                    Forgot Password?
                                 </button>
                             </p>
                         )}
 
                         <p className={styles.toggle}>
                             {mode === 'signup'
-                                ? 'Already have an account? '
-                                : 'No account yet? '}
+                                ? 'Already Have an Account? '
+                                : 'No Account Yet? '}
                             <button
                                 type="button"
                                 className={styles.toggleBtn}
@@ -219,17 +230,11 @@ export default function AuthPage() {
                                     setError(null)
                                 }}
                             >
-                                {mode === 'signup' ? 'Sign in' : 'Create account'}
+                                {mode === 'signup' ? 'Sign In' : 'Create Account'}
                             </button>
                         </p>
                     </>
                 )}
-
-                <Toast
-                    message={toastMessage}
-                    visible={toastVisible}
-                    onHide={hideToast}
-                />
             </div>
         </div>
     )

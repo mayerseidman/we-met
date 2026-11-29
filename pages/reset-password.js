@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase'
-import Toast from '../components/Toast'
-import { useToast } from '../hooks/useToast'
+import { toast } from '../lib/toast'
+import { toast } from '../lib/toast'
 import styles from '../styles/pages/Auth.module.scss'
 
 const POP = '/icons/pop'
 
 export default function ResetPasswordPage() {
     const router = useRouter()
-    const { toastMessage, toastVisible, showToast, hideToast } = useToast()
-
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
     const [loading, setLoading] = useState(false)
@@ -54,10 +52,8 @@ export default function ResetPasswordPage() {
             return
         }
 
-        showToast('Password updated! 🎉')
-        setTimeout(() => {
-            router.push('/profile')
-        }, 1500)
+        toast('Password Updated! 🎉', { delay: 500 })
+        router.push('/profile')
     }
 
     const BrandRow = () => (
@@ -126,12 +122,6 @@ export default function ResetPasswordPage() {
                         {loading ? 'Updating...' : 'Update Password'}
                     </button>
                 </form>
-
-                <Toast
-                    message={toastMessage}
-                    visible={toastVisible}
-                    onHide={hideToast}
-                />
             </div>
         </div>
     )

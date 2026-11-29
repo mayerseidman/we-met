@@ -1,8 +1,7 @@
 import { signOut } from '../lib/auth'
 import { useRouter } from 'next/router'
 import Avatar from './Avatar'
-import Toast from './Toast'
-import { useToast } from '../hooks/useToast'
+import { toast } from '../lib/toast'
 import styles from "../styles/components/ProfileView.module.scss";
 
 // ══════════════════════════════════════════════════════════════
@@ -11,18 +10,15 @@ import styles from "../styles/components/ProfileView.module.scss";
 
 const ProfileView = ({ profile, onEdit, user, authLoading }) => {
     const router = useRouter()
-    const { toastMessage, toastVisible, showToast, hideToast } = useToast()
 
     const handleSignOut = async () => {
-        showToast('👋 See you next time!')
-        setTimeout(async () => {
-            const { error } = await signOut()
-            if (error) {
-                console.error('Sign out failed:', error)
-            }
-            localStorage.removeItem('we-met-auth')
-            router.push('/profile')
-        }, 500)
+        const { error } = await signOut()
+        if (error) {
+            console.error('Sign out failed:', error)
+        }
+        localStorage.removeItem('we-met-auth')
+        router.push('/profile')
+        toast('👋 Come Back Again!', { delay: 300 })
     }
 
     const handleSignInClick = () => router.push('/auth?mode=signin&redirect=/profile')
@@ -46,7 +42,6 @@ const ProfileView = ({ profile, onEdit, user, authLoading }) => {
                     Sign In or Create Account
                 </button>
             )}
-            <Toast message={toastMessage} visible={toastVisible} onHide={hideToast} />
         </div>
     );
 };
