@@ -57,7 +57,7 @@ export default function EventDrawer({ selectedEvent, onSelect, onClose }) {
 
                 <div className={styles.eventList}>
                     {filteredEvents.length === 0 ? (
-                        <div className={styles.noResults}>No events found</div>
+                        <div className={styles.noResults}>No Events Found</div>
                     ) : (
                         filteredEvents.map((event) => {
                             const label = formatEvent(event);

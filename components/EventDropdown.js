@@ -98,7 +98,7 @@ export default function EventDropdown({ selectedEvent, onEventChange, onOpenDraw
                     </div>
                     <div className={styles.menuList}>
                         {filteredEvents.length === 0 ? (
-                            <div className={styles.noResults}>No events found</div>
+                            <div className={styles.noResults}>No Events Found</div>
                         ) : (
                             filteredEvents.map((event) => {
                                 const label = formatEvent(event);

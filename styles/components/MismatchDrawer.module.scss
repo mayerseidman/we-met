@@ -4,7 +4,7 @@
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     background-color: rgba(0, 0, 0, 0.5);
-    z-index: 999;
+    z-index: 1100;
     animation: fadeIn 0.2s ease-out;
 }
 .closeButtonPosition {
@@ -55,7 +55,7 @@
     border-left: 3px solid $black;
     border-right: 3px solid $black;
     border-radius: 12px 12px 0 0;
-    z-index: 1000;
+    z-index: 1101;
     max-height: 80vh;
     overflow: hidden;
     display: flex;
@@ -493,5 +493,3 @@
     background: $white;
     border-color: $orange;
 }
-.backdrop { z-index: 1100; }
-.drawer { z-index: 1101; }

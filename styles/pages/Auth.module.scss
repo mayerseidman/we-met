@@ -42,6 +42,21 @@
     }
 }
 
+.statusRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: $spacing-sm;
+}
+
+.statusTitle {
+    font-family: $font-mono;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: $black;
+}
+
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
@@ -58,7 +73,7 @@
 
 .subtitle {
     font-size: 1rem;
-    color: $medium-gray;
+    color: $dark-gray;
     text-align: center;
     margin: 0 0 $spacing-xl;
     line-height: 1.65;

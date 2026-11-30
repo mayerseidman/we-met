@@ -87,7 +87,6 @@ export default function ConnectPage({ onDropdownToggle }) {
 
     // Real scan modal state (triggered by actual scans, not dev mode)
     const [scanSuccessData, setScanSuccessData] = useState(null)
-    const [alreadyConnectedData, setAlreadyConnectedData] = useState(null)
 
     const [activeTab, setActiveTab] = useState(() => {
         if (typeof window !== 'undefined') {
@@ -167,11 +166,6 @@ export default function ConnectPage({ onDropdownToggle }) {
         setScanSuccessData(connectionData)
     }, [])
 
-    // Show already connected modal after a duplicate scan
-    const handleShowAlreadyConnected = useCallback((connectionData) => {
-        setAlreadyConnectedData(connectionData)
-    }, [])
-
     if (!mounted || !isReady) {
         const isScan = typeof window !== 'undefined' && 
             new URLSearchParams(window.location.search).get('tab') === 'scan';
@@ -232,7 +226,6 @@ export default function ConnectPage({ onDropdownToggle }) {
                         onCloseAlreadyConnected={() => setScanDevMode(prev => ({ ...prev, alreadyConnected: false }))}
                         onCloseWhatToDo={() => setScanDevMode(prev => ({ ...prev, whatToDo: false }))}
                         onScanSuccess={handleScanSuccess}
-                        onShowAlreadyConnected={handleShowAlreadyConnected}
                     />
                 ) : (
                     <>

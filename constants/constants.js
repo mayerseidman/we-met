@@ -1,12 +1,9 @@
 // Validation functions
-export const isValidPhone = (phone) => {
-    if (!phone) return false;
-    // Reject if contains letters
-    if (/[a-zA-Z]/.test(phone)) return false;
-    // Remove all non-digit characters
-    const digitsOnly = phone.replace(/\D/g, '');
-    // Check if it has 10-11 digits
-    return digitsOnly.length >= 10 && digitsOnly.length <= 11;
+export const isValidPhone = (phone = '') => {
+    const trimmed = phone.trim();
+    if (!/^\+?[\d\s\-().]+$/.test(trimmed)) return false;
+    const digits = trimmed.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
 };
 
 // Form field definitions
@@ -26,7 +23,7 @@ export const FORM_FIELDS = [
         placeholder: 'What are your digits?',
         required: true,
         errorMessage: 'Phone required :)',
-        invalidMessage: 'Must be valid number: +1 (123) 123-1234',
+        invalidMessage: "Hmm, that number doesn't look right :)",
     },
     {
         name: 'instagram',

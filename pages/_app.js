@@ -87,12 +87,6 @@ function MyApp({ Component, pageProps }) {
         }
     }, []);
 
-    useEffect(() => {
-        if (!showConnectDrawer) return;
-        document.body.style.overflow = "hidden";
-        return () => { document.body.style.overflow = ""; };
-    }, [showConnectDrawer]);
-
     // ── Capture the install prompt app-wide ───────────────────
     useEffect(() => {
         const onPrompt = (e) => {
@@ -109,6 +103,26 @@ function MyApp({ Component, pageProps }) {
             window.removeEventListener('appinstalled', onInstalled)
         }
     }, []);
+
+    useEffect(() => {
+        if (!showConnectDrawer) return;
+        const html = document.documentElement;
+        const body = document.body;
+        const scrollbarWidth = window.innerWidth - html.clientWidth; // 0 if no scrollbar
+        const prev = {
+            htmlOverflow: html.style.overflow,
+            bodyOverflow: body.style.overflow,
+            bodyPadding: body.style.paddingRight,
+        };
+        html.style.overflow = 'hidden';
+        body.style.overflow = 'hidden';
+        if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+        return () => {
+            html.style.overflow = prev.htmlOverflow;
+            body.style.overflow = prev.bodyOverflow;
+            body.style.paddingRight = prev.bodyPadding;
+        };
+    }, [showConnectDrawer]);
 
     // Reset dropdown state on navigation
     useEffect(() => {

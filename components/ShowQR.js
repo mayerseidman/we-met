@@ -115,7 +115,7 @@ const QRCard = ({ profile, hasPhoto, qrData }) => {
 
 const InfoNote = ({ onWhatToDo }) => (
     <p className={styles.infoNote}>
-        {"They don't have it?"}{" "}
+        {"They Don't Have It?"}{" "}
         <button className={styles.infoLink} onClick={onWhatToDo}>
             What to Do
         </button>

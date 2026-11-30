@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase'
-import { toast } from '../lib/toast'
-import { toast } from '../lib/toast'
+import { toastFrom } from '../lib/toast'
 import styles from '../styles/pages/Auth.module.scss'
 
 const POP = '/icons/pop'
@@ -52,7 +51,7 @@ export default function ResetPasswordPage() {
             return
         }
 
-        toast('Password Updated! 🎉', { delay: 500 })
+        toastFrom('passwordUpdated', { delay: 500 })
         router.push('/profile')
     }
 

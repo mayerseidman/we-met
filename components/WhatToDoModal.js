@@ -5,7 +5,7 @@ const POP = '/icons/pop';
 const STEPS = [
     { num: "01", icon: "flash", title: "Show Your QR", body: "Show them your QR code." },
     { num: "02", icon: "camera", title: "They Capture It", body: "They snap a photo of it." },
-    { num: "03", icon: "shield-check", title: "They Scan Later", body: "When next online, they'll scan your QR on We Met and connect!" },
+    { num: "03", icon: "shield-check", title: "They Add You Later", body: "When they're back online, they upload the photo on We Met and you're connected!" },
 ];
 
 export default function WhatToDoModal({ onDismiss }) {

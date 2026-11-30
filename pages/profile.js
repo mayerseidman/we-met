@@ -35,6 +35,16 @@ import {
 // with the first (especially right after sign-in/sign-out, where
 // timing matters). Always consume the prop, never re-derive it.
 
+// 412-427-3243 style for 10-digit numbers; leave international (+…) and longer numbers as typed
+const formatPhone = (raw) => {
+    if (raw.trim().startsWith('+')) return raw;
+    const d = raw.replace(/\D/g, '');
+    if (d.length > 10) return raw;
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return `${d.slice(0, 3)}-${d.slice(3)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+};
+
 export default function ProfilePage({ user, authLoading }) {
     const { isReady, profile, saveProfile } = useStorage();
     const [editingProfile, setEditingProfile] = useState(EMPTY_PROFILE);
@@ -134,7 +144,13 @@ export default function ProfilePage({ user, authLoading }) {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setEditingProfile(prev => ({ ...prev, [name]: value }));
+        setEditingProfile(prev => {
+            // Only format while typing forward, so backspace works naturally
+            if (name === 'phone' && value.length > (prev.phone || '').length) {
+                return { ...prev, phone: formatPhone(value) };
+            }
+            return { ...prev, [name]: value };
+        });
     };
 
     const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']

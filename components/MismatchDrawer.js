@@ -90,7 +90,7 @@ export default function MismatchDrawer({
                     </div>
                     <div className={isModal ? styles.eventList : styles.drawerEventList}>
                         {filteredEvents.length === 0 ? (
-                            <div className={styles.noResults}>No events found</div>
+                            <div className={styles.noResults}>No Events Found</div>
                         ) : (
                             filteredEvents.map((event) => {
                                 const label = formatEvent(event);

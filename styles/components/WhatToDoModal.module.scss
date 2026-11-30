@@ -110,8 +110,7 @@
     font-weight: 600;
     font-size: 0.9rem;
     display: block;
-    margin-bottom: 4px;
-    color: $orange;
+    margin-bottom: 5px;
 }
 
 .wtdBody {
@@ -119,4 +118,10 @@
     color: $dark-gray;
     margin: 0;
     line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+    .modal .closeButtonPosition {
+        display: none;
+    }
 }

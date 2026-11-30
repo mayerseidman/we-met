@@ -13,7 +13,7 @@
     top: 0;
     z-index: 20;
     background: $cream;
-    padding-bottom: $spacing-md; // room for the search box's hard shadow
+    padding-bottom: 1.25rem;
 
     .header {
         padding-bottom: 1rem; // was 1.5rem, tighter while stuck
@@ -185,7 +185,6 @@
     top: calc(var(--meets-sticky-h, 8rem) - 1px);
     z-index: 10;                            
     background: $cream;
-    padding-bottom: 0.5rem;
     box-shadow: 12px 0 0 $cream;
 }
 
@@ -255,6 +254,7 @@
     svg {
         flex-shrink: 0;
         opacity: 0.8;
+        color: $dark-orange;
     }
 
     .cardMetaEvent {
