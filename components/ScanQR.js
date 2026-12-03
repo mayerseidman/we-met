@@ -139,7 +139,6 @@ export default function ScanQR({
             }
             try {
                 const connectionData = JSON.parse(decodedText);
-                console.log('SCAN DATA', connectionData, 'SAVED', connectionsRef.current.map(c => ({ name: c.name, phone: c.phone, id: c.connectedUserId })));
                 const existing = connectionsRef.current.find(conn => {
                     if (connectionData.userId && conn.connectedUserId) {
                         return conn.connectedUserId === connectionData.userId;
@@ -219,8 +218,7 @@ export default function ScanQR({
     if (devMode.noProfile || !profile) {
         return (
             <div style={{ background: '#FFEFD7', minHeight: '100vh', paddingBottom: '5rem' }}>
-                <h1 style={{ textAlign: 'center', padding: '1.25rem 0 1rem', fontSize: '2rem', margin: '0', fontWeight: 900, fontFamily: 'inherit', color: '#fff' }}>
-                    Scan QR
+                <h1 style={{ textAlign: 'center', padding: '1.25rem 0 1rem', fontSize: '2rem', margin: '0', fontWeight: 900, fontFamily: 'inherit', color: '#080666' }}>                    Scan QR
                 </h1>
                 <div style={{ maxWidth: '375px', margin: '0 auto' }}>
                     <EmptyState onSetEditing={onSetEditing} />
@@ -285,6 +283,7 @@ export default function ScanQR({
                         </button>
                     ) : (
                         <EventDropdown
+                            dark
                             selectedEvent={selectedEvent}
                             onEventChange={onEventChange}
                             onDropdownToggle={onDropdownToggle}
@@ -292,7 +291,7 @@ export default function ScanQR({
                     )}
                 </div>
                 <p className={styles.infoNote}>
-                    {"They don't have it?"}{" "}
+                    {"They Don't Have It?"}{" "}
                     <a href="#" className={styles.infoLink} onClick={(e) => { e.preventDefault(); setShowWhatToDo(true); }}>
                         What to Do
                     </a>

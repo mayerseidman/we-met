@@ -23,7 +23,7 @@ export default function ScanSuccessModal({ name, photo, onDismiss }) {
         >
             <Avatar src={photo} name={name} size={44} />
             <div className={styles.successText}>
-                <div className={styles.successTitle}>New Connection Added</div>
+                <div className={styles.successTitle}>New Connection Added!</div>
                 <div className={styles.successName}>{name}</div>
             </div>
         </div>

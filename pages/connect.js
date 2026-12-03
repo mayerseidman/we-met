@@ -162,7 +162,6 @@ export default function ConnectPage({ onDropdownToggle }) {
 
     // Show success modal after a real scan
     const handleScanSuccess = useCallback((connectionData) => {
-        console.log('handleScanSuccess called', connectionData)
         setScanSuccessData(connectionData)
     }, [])
 

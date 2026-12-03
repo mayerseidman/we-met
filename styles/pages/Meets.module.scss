@@ -16,7 +16,7 @@
     padding-bottom: 1.25rem;
 
     .header {
-        padding-bottom: 1rem; // was 1.5rem, tighter while stuck
+        padding-bottom: 1rem; // tighter while stuck
     }
 
     .searchRow {
@@ -28,7 +28,7 @@
     max-width: 400px;
     margin: 0 auto;
     width: 100%;
-    padding: 0 $spacing-md;   // ← add this
+    padding: 0 $spacing-md;
     animation: detailFadeInUp 0.2s ease-out;
 }
 
@@ -43,8 +43,7 @@
     font-size: 2.25rem;
     font-weight: 600;
     color: $black;
-    margin: 0 0 $spacing-sm;
-    margin-bottom: 1rem;
+    margin: 0 0 1rem;
     letter-spacing: 1px;
 }
 
@@ -56,7 +55,6 @@
     margin-left: 0.35rem;
 }
 
-// ── Banners ───────────────────────────────────────────────────
 // ── Top banner (full-width system strip) ───────────────────────
 .topBanner {
     position: relative;
@@ -72,13 +70,19 @@
     flex-wrap: wrap;
     text-align: center;
 }
+
 .topBannerMeta {
     font-weight: 500;
     opacity: 0.7;
 }
+
 .topBannerText {
     font-weight: 600;
     color: $black;
+}
+
+.topBannerIcon {
+    color: $dark-orange;
 }
 
 .topBannerActions {
@@ -124,7 +128,7 @@
 
 // ── No-profile state (reuses shared EmptyState component) ──────
 .noProfileWrapper {
-    margin-top: -2rem; // compensates for EmptyState's built-in top padding (from ShowQR.module.scss), which wasn't designed for use under Meets' own header — adjust if it doesn't line up
+    margin-top: -2rem; // offsets EmptyState's built-in top padding
 }
 
 // ── Empty State (has profile, zero connections) ────────────────
@@ -138,27 +142,62 @@
     margin: 0 auto;
 }
 
-.emptyTitleRow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-}
-
 .emptyText {
-    font-family: $font-sans;
-    font-size: 0.95rem;
+    font-family: $font-mono;
     font-weight: 500;
     line-height: 1.55;
     color: $dark-gray;
-    max-width: 32ch;
-    margin: 0;
+    max-width: none;
+    margin: 0 0 $spacing-xl;
 }
 
 .emptyConnect {
     color: $orange;
     font-weight: 700;
+}
+
+.stickyTopEmpty {
+    padding-bottom: 0;
+
+    .header {
+        padding-bottom: 0;
+    }
+
+    .title {
+        margin-bottom: 0.75rem;
+    }
+}
+
+.emptyCard {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $white;
+    border: $border-medium;
+    border-radius: 6px;
+    box-shadow: $shadow-medium;
+    margin-bottom: $spacing-xl;
+}
+
+.emptyLabel {
+    align-self: flex-start;
+    text-align: left;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: $dark-gray;
+    margin-bottom: $spacing-sm;
+}
+
+.emptySteps {
+    width: 100%;
+
+    > * {
+        width: 100%;
+        max-width: none;
+    }
 }
 
 // ── List ──────────────────────────────────────────────────────
@@ -171,7 +210,7 @@
 .group {
     display: flex;
     flex-direction: column;
-    gap: $spacing-sm;
+    gap: 0.75rem;
 }
 
 .groupLabel {
@@ -183,7 +222,7 @@
     padding: 0 0.25rem;
     position: sticky;
     top: calc(var(--meets-sticky-h, 8rem) - 1px);
-    z-index: 10;                            
+    z-index: 10;
     background: $cream;
     box-shadow: 12px 0 0 $cream;
 }
@@ -197,7 +236,7 @@
     padding: 0.875rem $spacing-md;
     background: $white;
     border: $border-medium;
-    border-radius: 2px;
+    border-radius: 6px;
     box-shadow: $shadow-small;
     cursor: pointer;
     font-family: $font-mono;
@@ -320,10 +359,6 @@
 }
 
 // ── Detail View — full-bleed zones, centered content ────────────
-// .detailPage has no max-width — each zone's background goes edge to
-// edge, while .detailInner (nested inside each zone) caps content at
-// 400px and centers it, matching the rest of the app's content width.
-
 @keyframes detailFadeInUp {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -348,7 +383,7 @@
 .backBtn {
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.05rem;
     background: none;
     border: none;
     font-family: $font-mono;
@@ -385,7 +420,7 @@
     font-size: 1.5rem;
     font-weight: 700;
     color: $black;
-    margin: 0.4rem 0 0.85rem; // tighter to avatar above, more space before meta row below
+    margin: 0.4rem 0 0.85rem;
     letter-spacing: 0.5px;
     overflow-wrap: anywhere;
 }
@@ -394,9 +429,8 @@
     display: flex;
     align-items: center;
     gap: $spacing-md;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: $dark-gray;
+    font-size: 1rem;
+    color: $black;
 
     span {
         display: flex;
@@ -416,6 +450,8 @@
 
 .detailContent {
     padding: $spacing-xl $spacing-md;
+    max-width: 400px;
+    margin: 0 auto;
 }
 
 // ── Detail Sections ───────────────────────────────────────────
@@ -428,9 +464,11 @@
 }
 
 .detailSectionLabel {
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    color: rgba($black, 0.72);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: $dark-gray;
     margin-bottom: $spacing-sm;
 }
 
@@ -444,7 +482,14 @@
     word-break: break-word;
 }
 
-// ── Contact Tiles (quiet, plain — no boxed buttons) ─────────────
+.aboutTile {
+    padding: 0.875rem $spacing-md;
+    background: $off-white;
+    border: 1.5px solid rgba($black, 0.15);
+    border-radius: 6px;
+}
+
+// ── Contact Tiles ─────────────────────────────────────────────
 .contactTile {
     display: flex;
     align-items: center;
@@ -452,7 +497,7 @@
     padding: 0.875rem $spacing-md;
     background: $off-white;
     border: 1.5px solid rgba($black, 0.15);
-    border-radius: 2px;
+    border-radius: 6px;
     margin-bottom: $spacing-sm;
 
     &:last-child {
@@ -560,7 +605,7 @@
     padding: 0.875rem $spacing-md;
     background: $white;
     border: $border-medium;
-    border-radius: 2px;
+    border-radius: 6px;
     box-shadow: $shadow-small;
 }
 
@@ -608,7 +653,7 @@
     padding: 0.75rem $spacing-md;
     background: $white;
     border: $border-medium;
-    border-radius: 2px;
+    border-radius: 6px;
     box-shadow: $shadow-small;
 }
 
@@ -638,7 +683,7 @@
     cursor: pointer;
     color: $medium-gray;
     font-size: 0.75rem;
-    padding: 0;
+    padding: 0 5px 0 0;
     line-height: 1;
     flex-shrink: 0;
 
@@ -680,12 +725,12 @@
     position: absolute;
     top: -4px;
     right: -4px;
-    width: 16px;
-    height: 16px;
-    background: $orange;
+    width: 18px;
+    height: 18px;
+    background: #080a66;
     color: $white;
     border-radius: 50%;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -699,7 +744,7 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0;
-    margin-bottom: $spacing-lg;
+    margin-bottom: $spacing-xl;
 }
 
 .filterPill {
@@ -707,14 +752,14 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.35rem 0.5rem 0.35rem 0.75rem;
-    background: rgba($orange, 0.1);
-    border: 1.5px solid $orange;
+    background: rgba($orange, 0.12);
+    border: 1.5px solid $dark-orange;
     border-radius: 999px;
-    box-shadow: 2px 2px 0 rgba($orange, 0.15);
+    box-shadow: 2px 2px 0 rgba($dark-orange, 0.35);
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 700;
-    color: $orange;
+    color: $dark-orange;
 }
 
 .filterPillRemove {
@@ -726,14 +771,14 @@
     background: none;
     border: none;
     padding: 0;
-    color: $orange;
+    color: $dark-orange;
     cursor: pointer;
     font-size: 0.7rem;
     line-height: 1;
-    transition: opacity $transition-fast;
+    transition: color $transition-fast;
 
     &:hover {
-        opacity: 0.6;
+        color: $black;
     }
 }
 
@@ -743,36 +788,40 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin-top: $spacing-md;
 }
 
-.noResultsTitleRow {
+.noResultsTile {
+    width: 80px;
+    height: 80px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.noResultsIcon {
-    margin-bottom: 0.3rem;
-}
-
-.noResultsTitle {
-    font-family: $font-mono;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: $black;
+    background: $white;
+    border: 2px solid $black;
+    border-radius: 6px;
+    box-shadow: $shadow-small;
+    margin: 0 auto $spacing-lg;
 }
 
 .noResultsText {
     font-size: 0.9rem;
     color: $dark-gray;
-    margin: 0 0 $spacing-lg;
-    max-width: 28ch;
+    margin: 0 0 1.25rem;
+    max-width: none;
+
+    strong {
+        color: $black;
+        font-weight: 700;
+    }
 }
 
 .noResultsClear {
-    @include cta-primary;
-    min-height: auto;
-    box-shadow: $shadow-small;
+    @include cta-ghost;
+    background: transparent;
+    box-shadow: $shadow-medium;
+
+    &:hover {
+        background: $white;
+    }
 }

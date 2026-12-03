@@ -12,7 +12,7 @@ const POP = '/icons/pop'
 
 const EMPTY_STEPS = [
     { icon: 'flash', label: 'Tap Connect', num: '01' },
-    { icon: 'qr-code', label: 'Show or scan', num: '02' },
+    { icon: 'qr-code', label: 'Show or Scan', num: '02' },
     { icon: 'shield-check', label: "You're Connected!", num: '03' },
 ]
 
@@ -135,10 +135,11 @@ export default function Meets() {
         const diffMins = Math.floor(diffMs / 60000)
         const diffHours = Math.floor(diffMins / 60)
         const diffDays = Math.floor(diffHours / 24)
-        if (diffMins < 1) return 'just now'
-        if (diffMins < 60) return `${diffMins}m ago`
-        if (diffHours < 24) return `${diffHours}h ago`
-        return `${diffDays}d ago`
+
+        if (diffMins < 1) return 'Just Now'
+        if (diffMins < 60) return `${diffMins}m Ago`
+        if (diffHours < 24) return `${diffHours}h Ago`
+        return `${diffDays}d Ago`
     }
 
     const formatTimeShort = (scannedAt) => {
@@ -310,9 +311,9 @@ export default function Meets() {
                 </div>
             )}
 
-            {/* Sticky block: title + search row ONLY. It must close before the list,
+            {/* Sticky block: title + search row ONLY. It must close before the list, 
                 otherwise its parent is as tall as itself and nothing can stick. */}
-            <div className={styles.stickyTop} ref={stickyRef}>
+            <div className={`${styles.stickyTop} ${!hasConnections ? styles.stickyTopEmpty : ''}`} ref={stickyRef}>
                 <div className={styles.header}>
                     <h1 className={styles.title}>
                         Meets
@@ -345,7 +346,7 @@ export default function Meets() {
                                     onClick={() => setShowFilterPanel(true)}
                                     aria-label="Filters"
                                 >
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <line x1="4" y1="6" x2="20" y2="6"/>
                                         <line x1="8" y1="12" x2="16" y2="12"/>
                                         <line x1="11" y1="18" x2="13" y2="18"/>
@@ -390,22 +391,22 @@ export default function Meets() {
 
                 {!hasConnections ? (
                     <div className={styles.empty}>
-                        <div className={styles.emptyTitleRow}>
-                            <img src={`${POP}/handshake.svg`} alt="" width={22} height={22} style={{ flexShrink: 0 }} />
-                            <p className={styles.emptyText}>
-                                You have no meets yet. Let&apos;s change that!
-                            </p>
+                        <p className={styles.emptyText}>No meets yet. Connect with someone and they'll show up here.</p>
+                        <div className={styles.emptyCard}>
+                            <img src={`${POP}/handshake.svg`} alt="" width={96} height={96} />
                         </div>
-                        <StepCardList steps={EMPTY_STEPS} />
+                        <div className={styles.emptyLabel}>How It Works</div>
+                        <div className={styles.emptySteps}>
+                            <StepCardList steps={EMPTY_STEPS} />
+                        </div>
                     </div>
                 ) : !hasResults ? (
                     <div className={styles.noResults}>
-                        <div className={styles.noResultsTitleRow}>
-                            <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
-                                <path d="M8.3175 15.6509C10.0741 15.6509 11.6861 15.0313 12.9474 13.9984L17.6886 18.7501L17.7189 18.7795C18.012 19.073 18.487 19.0737 18.7802 18.7804C19.0734 18.4871 19.0731 18.0115 18.7802 17.718L18.7509 17.6887L18.5427 17.4793L14.0062 12.9334C15.0247 11.6748 15.635 10.0714 15.635 8.32544C15.635 4.27972 12.3588 1 8.3175 1C4.27616 1 1 4.27972 1 8.32544C1 12.3712 4.27616 15.6509 8.3175 15.6509ZM8.3175 2.50266C11.5299 2.50266 14.134 5.10962 14.134 8.32544C14.134 11.5413 11.5299 14.1482 8.3175 14.1482C5.1051 14.1482 2.50103 11.5413 2.50103 8.32544C2.50103 5.10962 5.1051 2.50266 8.3175 2.50266Z" fill="#201F29"/>
-                            </svg>
-                            <div className={styles.noResultsTitle}>No Meets Found</div>
-                        </div>
+                        <p className={styles.noResultsText}>
+                            {searchQuery
+                                ? <>No meets found for <strong>&ldquo;{searchQuery}&rdquo;</strong>.</>
+                                : 'No meets found for these filters.'}
+                        </p>
                         <button
                             className={styles.noResultsClear}
                             onClick={() => { setSearchQuery(''); setFilters({ festival: 'all', timePeriod: 'all' }) }}
@@ -499,7 +500,9 @@ function DetailView({ conn, onBack, formatTime, handleCopy, copyFeedback }) {
                 {conn.about && (
                     <div className={styles.detailSection}>
                         <div className={styles.detailSectionLabel}>About</div>
-                        <p className={styles.detailAboutText}>{conn.about}</p>
+                        <div className={styles.aboutTile}>
+                            <p className={styles.detailAboutText}>{conn.about}</p>
+                        </div>
                     </div>
                 )}
 

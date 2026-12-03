@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from 'next/router';
 
-import { toast } from '../lib/toast';
+import { toast, toastFrom } from '../lib/toast';
 
 import Header from "../components/Header";
 import ProfileView from "../components/ProfileView";
@@ -143,7 +143,11 @@ export default function ProfilePage({ user, authLoading }) {
     }, [editingProfile, initialProfile]);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+        const { name } = e.target;
+        let { value } = e.target;
+        if (name === 'about' && value.length > 60) {
+            value = value.slice(0, 60);
+        }
         setEditingProfile(prev => {
             // Only format while typing forward, so backspace works naturally
             if (name === 'phone' && value.length > (prev.phone || '').length) {
@@ -189,7 +193,11 @@ export default function ProfilePage({ user, authLoading }) {
         const saveStart = Date.now()
 
         // Tidy the name: trim ends + collapse double spaces. Keep their capitalization as typed.
-        const cleaned = { ...editingProfile, name: editingProfile.name.trim().replace(/\s+/g, ' ') }
+        const cleaned = {
+            ...editingProfile,
+            name: editingProfile.name.trim().replace(/\s+/g, ' '),
+            about: (editingProfile.about || '').slice(0, 60),
+        }
         setEditingProfile(cleaned)
 
         try {
@@ -197,7 +205,6 @@ export default function ProfilePage({ user, authLoading }) {
                 ...cleaned,
                 photoUrl: cleaned.photo ? (profile?.photoUrl || null) : null,
             })
-            console.log('save result:', success)
 
             if (success) {
                 if (user) {
@@ -207,12 +214,10 @@ export default function ProfilePage({ user, authLoading }) {
                             const { url } = await uploadAvatar(user.id, cleaned.photo)
                             if (url) {
                                 profileToSave.photo = url
-                                console.log('photoUrl saving locally:', url)
                                 await saveProfile({ ...cleaned, photoUrl: url })
                             }
                         }
                         const { success: cloudSuccess, error } = await saveUserProfile(user.id, profileToSave)
-                        console.log('cloud save result:', cloudSuccess, error)
                     }
                     syncToCloud().catch((err) => console.error('Cloud sync failed:', err))
                 }
@@ -226,8 +231,8 @@ export default function ProfilePage({ user, authLoading }) {
                     setShowErrors(false)
                     setTimeout(() => setIsEditing(false), 1200)
                     setTimeout(() => {
-                        if (wasNewProfile) toast('Profile Created! 🎉')
-                        else toast('Profile Updated! ✨')
+                        if (wasNewProfile) toastFrom('profileCreated')
+                            else toastFrom('profileUpdated')
                     }, 1400)
 
                     setTimeout(() => {

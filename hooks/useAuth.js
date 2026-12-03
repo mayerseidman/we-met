@@ -78,7 +78,6 @@ export function useAuth() {
                                 }
                                 await storageManager.init()
                                 await storageManager.saveProfile(localProfile)
-                                console.log('Profile synced from Supabase to local storage')
                                 window.dispatchEvent(new Event('wemet:connections-updated'))
                             }
                         } catch (error) {

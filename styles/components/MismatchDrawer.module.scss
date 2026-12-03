@@ -116,6 +116,10 @@
     }
 }
 
+.modal .closeButtonPosition {
+    display: none;
+}
+
 // ── Description block ─────────────────────────────────────────
 .descriptionBlock {
     padding: 0.5rem;
@@ -220,8 +224,9 @@
 .eventList {
     overflow-y: auto;
     padding: $spacing-sm;
-    padding-left: 0;
-    padding-right: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    margin-bottom: 8px;
     flex: 1;
 }
 
@@ -363,31 +368,28 @@
     font-weight: 600;
     margin: 0 0 $spacing-sm;
     color: $black;
-    padding-left: 0.5rem;
+    padding-left: 0;
 }
 // ── Two-choice layout ───────────────────────────────
 .summary {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     padding: 12px 14px;
     background: rgba($orange, 0.08);
     border: 1.5px solid rgba($black, 0.12);
     border-radius: 6px;
-    margin-bottom: 0.5rem;
+    margin-bottom: $spacing-md;
+
     > :first-child { flex-shrink: 0; }
 }
 
 .summaryText {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: $dark-gray;
     min-width: 0;
-
-    p {
-        margin: 0;
-        font-size: 0.9rem;
-        line-height: 1.5;
-        color: $dark-gray;
-        overflow-wrap: anywhere;
-    }
 
     strong {
         color: $black;
@@ -413,6 +415,8 @@
 .choiceTile {
     display: flex;
     flex-direction: row;
+    flex-wrap: nowrap;
+    min-width: 0;
     align-items: baseline;
     gap: 6px;
     width: 100%;
@@ -442,12 +446,19 @@
     font-size: 1rem;
     font-weight: 700;
     color: $black;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .choiceHint {
     font-size: 0.75rem;
     font-weight: 600;
     color: $dark-gray;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .otherLink {
@@ -492,4 +503,32 @@
 .allEvents .drawerEventItem:hover {
     background: $white;
     border-color: $orange;
+}
+.allEvents .eventList,
+.allEvents .drawerEventList {
+    max-height: 290px; // about 5 events
+    padding-bottom: $spacing-sm;
+}
+
+.backLink {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: $font-mono;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $black;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover {
+        gap: 0.15rem;
+        color: $orange;
+        text-decoration: underline;
+    }
 }

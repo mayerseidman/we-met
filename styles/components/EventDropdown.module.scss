@@ -31,6 +31,10 @@
     }
 }
 
+.triggerDark {
+    box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.35);
+}
+
 .arrow {
     flex-shrink: 0;
     color: $black;
@@ -49,7 +53,7 @@
     right: 0;
     background: $white;
     border: $border-medium;
-    border-radius: 12px;
+    border-radius: 6px;
     box-shadow: $shadow-medium;
     z-index: 100;
     overflow: hidden;

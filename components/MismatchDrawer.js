@@ -27,6 +27,12 @@ export default function MismatchDrawer({
         if (showAll) setTimeout(() => searchRef.current?.focus(), 50);
     }, [showAll]);
 
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') onClose() }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [onClose])
+
     const filteredEvents = EVENTS.filter(event =>
         event.name.toLowerCase().includes(search.toLowerCase())
     );
@@ -47,23 +53,23 @@ export default function MismatchDrawer({
     const body = (
         <>
             <div className={styles.summary}>
-                <Avatar src={scannerPhoto} name={scannerName} size={44} />
-                <div className={styles.summaryText}>
-                    <p><strong>{scannerName}</strong>&apos;s event is set to <strong>{theirEvent}</strong>, yours is <strong>{myEvent}</strong>.</p>
-                </div>
+                <Avatar src={scannerPhoto} name={scannerName} size={40} />
+                <p className={styles.summaryText}>
+                    <strong>{scannerName}</strong> picked a different event than you.
+                </p>
             </div>
 
             {!showAll ? (
                 <>
-                    <div className={styles.choiceLabel}>Save them under</div>
+                    <div className={styles.choiceLabel}>Which event to save them under?</div>
                     <div className={styles.choices}>
                         <button className={styles.choiceTile} onClick={() => handleSelect(theirEvent)}>
-                            <span className={styles.choiceName}>{theirEvent}</span>
-                            <span className={styles.choiceHint}>(their event)</span>
+                        <span className={styles.choiceName} title={theirEvent}>{theirEvent}</span>
+                            <span className={styles.choiceHint}>(theirs)</span>
                         </button>
                         <button className={styles.choiceTile} onClick={() => handleSelect(myEvent)}>
-                            <span className={styles.choiceName}>{myEvent}</span>
-                            <span className={styles.choiceHint}>(your event)</span>
+                        <span className={styles.choiceName} title={myEvent}>{myEvent}</span>
+                        <span className={styles.choiceHint}>(yours)</span>
                         </button>
                     </div>
                     <button className={styles.otherLink} onClick={() => setShowAll(true)}>
@@ -106,7 +112,8 @@ export default function MismatchDrawer({
                             })
                         )}
                     </div>
-                    <button className={styles.otherLink} onClick={() => { setShowAll(false); setSearch(""); }}>
+                    <button className={styles.backLink} onClick={() => setShowAll(false)}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                         Back
                     </button>
                 </div>
@@ -119,7 +126,7 @@ export default function MismatchDrawer({
             <div className={styles.modalOverlay} onClick={handleClose}>
                 <div className={styles.modal} onClick={e => e.stopPropagation()}>
                     <CloseButton onClick={handleClose} className={styles.closeButtonPosition} />
-                    <h3 className={styles.modalTitle}>Different Events</h3>
+                    <h3 className={styles.modalTitle}>Events Mismatch</h3>
                     {body}
                 </div>
             </div>
@@ -131,7 +138,7 @@ export default function MismatchDrawer({
             <div className={`${styles.backdrop} ${closing ? styles.backdropClosing : ''}`} onClick={handleClose} />
             <div className={`${styles.drawer} ${closing ? styles.drawerClosing : ''}`}>
                 <div className={styles.header}>
-                    <h3 className={styles.title}>Different Events</h3>
+                    <h3 className={styles.title}>Events Mismatch</h3>
                     <CloseButton onClick={handleClose} className={styles.closeButtonPosition} />
                 </div>
                 <div className={styles.drawerBody}>{body}</div>

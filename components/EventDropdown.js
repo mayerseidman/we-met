@@ -7,7 +7,7 @@ import { EVENTS, formatEvent } from "../constants/events";
 // ══════════════════════════════════════════════════════════════
 // Custom dropdown with search filtering and neobrutalist styling
 
-export default function EventDropdown({ selectedEvent, onEventChange, onOpenDrawer, onDropdownToggle }) {
+export default function EventDropdown({ selectedEvent, onEventChange, onOpenDrawer, onDropdownToggle, dark = false }) {
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState("");
     const dropdownRef = useRef(null);
@@ -61,7 +61,7 @@ export default function EventDropdown({ selectedEvent, onEventChange, onOpenDraw
     return (
         <div className={styles.dropdown} ref={dropdownRef}>
             <button
-                className={styles.trigger}
+                className={`${styles.trigger} ${dark ? styles.triggerDark : ""}`}
                 onClick={toggleDropdown}
                 aria-expanded={isOpen}
             >

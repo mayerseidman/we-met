@@ -72,7 +72,7 @@
     position: relative;
     background: $white;
     border: 2.5px solid $black;
-    border-radius: 14px;
+    border-radius: 6px;
     padding: 14px 14px 14px 12px;
     box-shadow: 3px 3px 0 rgba($black, 0.15);
     display: flex;
@@ -107,10 +107,10 @@
 
 .wtdTitle {
     font-family: $font-mono;
-    font-weight: 600;
     font-size: 0.9rem;
     display: block;
     margin-bottom: 5px;
+    color: $black;
 }
 
 .wtdBody {

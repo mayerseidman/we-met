@@ -9,20 +9,16 @@ export function useStorage() {
     useEffect(() => {
         const initStorage = async () => {
             try {
-                console.log('Starting storage init...');
                 await storageManager.init();
-                console.log('Storage manager initialized');
                 
                 const [connectionsData, profileData] = await Promise.all([
                     storageManager.getConnections(),
                     storageManager.getProfile(),
                 ]);
                 
-                console.log('Data loaded:', { connectionsData, profileData });
                 setConnections(connectionsData);
                 setProfile(profileData);
                 setIsReady(true);
-                console.log('isReady set to true');
             } catch (error) {
                 console.error('Storage initialization failed:', error);
                 // Set ready anyway so app doesn't hang
@@ -61,7 +57,6 @@ export function useStorage() {
     const saveProfile = async (profileData) => {
         try {
             const savedProfile = await storageManager.saveProfile(profileData);
-            console.log('savedProfile returned:', JSON.stringify(savedProfile)); // ← ADD
             setProfile(savedProfile);
             return true;
         } catch (error) {

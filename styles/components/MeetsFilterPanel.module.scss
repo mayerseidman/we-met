@@ -70,18 +70,21 @@
     animation: slideDownMobile 0.22s ease-in forwards;
 }
 
-// ── Desktop: full-height sheet flush to right edge ──────────────
+// ── Desktop: full-height, square, flush to right edge ───────────
 .panelDesktop {
-    top: 8px;
+    top: 0;
     right: 0;
-    bottom: 8px;
+    bottom: 0;
     width: 380px;
     max-width: 90vw;
-    border-left: 2px solid $black;
-    border-top: 2px solid $black;
-    border-bottom: 3px solid $black;
-    border-radius: 6px 0 0 6px;
+    border-left: $border-medium;
+    box-shadow: -4px 0 0 rgba($black, 0.15);
     animation: slideInDesktop 0.25s ease-out;
+
+    // No X on desktop — Esc or clicking outside closes it
+    .closeButtonPosition {
+        display: none;
+    }
 }
 
 .panelDesktop.panelClosing {
@@ -93,10 +96,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: $spacing-lg $spacing-lg;
-    border-bottom: 1px solid rgba($black, 0.12); // lighter than full black, matching EventDrawer's softened version
-    margin: 0 0rem 1rem;
-    padding-bottom: $spacing-md; // re-add since margin replaces what border-bottom used to butt against
+    padding: $spacing-lg $spacing-lg $spacing-md;
+    border-bottom: 1px solid rgba($black, 0.12);
+    margin: 0 0 1rem;
     flex-shrink: 0;
 }
 
@@ -108,25 +110,8 @@
     font-family: $font-mono;
 }
 
-.closeButton {
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: 2px solid $black;
-    border-radius: 2px;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    &:hover {
-        border-color: $orange;
-        background: rgba($black, 0.04);
-    }
-}
-
 // ── Body ──────────────────────────────────────────────────────
+// Dropdowns themselves use EventDropdown.module.scss
 .body {
     flex: 1;
     overflow-y: auto;
@@ -151,142 +136,39 @@
     font-family: $font-mono;
 }
 
-// ── Festival select ───────────────────────────────────────────
-
-// ── Custom filter dropdown (replaces native select) ──────────
-.dropdownWrapper {
-    position: relative;
-}
-
-.dropdownTrigger {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.875rem 1rem;
-    font-family: $font-mono;
-    font-size: 1rem;
-    font-weight: 600;
-    color: $black;
-    background: $white;
-    border: 2px solid $black;
-    border-radius: 2px;
-    cursor: pointer;
-    transition: border-color $transition-fast;
-
-    &:hover {
-        border-color: $orange;
-    }
-}
-
-.dropdownTriggerOpen {
-    border-color: $orange;
-}
-
-.dropdownValue {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.dropdownArrow {
-    flex-shrink: 0;
-    margin-left: 0.5rem;
-    color: $black;
-    transition: transform $transition-fast;
-}
-
-.dropdownArrowOpen {
-    transform: rotate(180deg);
-}
-
-.dropdownMenu {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    max-height: 240px;
-    overflow-y: auto;
-    background: $white;
-    border: 2px solid $black;
-    border-radius: 2px;
-    box-shadow: $shadow-medium;
-    z-index: 10;
-    padding: $spacing-xs;
-}
-
-.dropdownItem {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $spacing-sm;
-    padding: 0.65rem 0.75rem;
-    background: none;
-    border: none;
-    border-radius: 2px;
-    font-family: $font-mono;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: $black;
-    text-align: left;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    &:hover {
-        background: rgba($orange, 0.08);
-    }
-}
-
-.dropdownItemSelected {
-    background: rgba($orange, 0.1);
-    color: $orange;
-}
-
-.dropdownItemLabel {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.checkmark {
-    color: $orange;
-    flex-shrink: 0;
-}
-
-.selectArrow {
-    position: absolute;
-    right: 1rem;
-    color: $black;
-    pointer-events: none;
-}
-
 // ── Footer ────────────────────────────────────────────────────
 .footer {
     display: flex;
     gap: $spacing-md;
-    padding: $spacing-lg;
-    padding-left: 0;
-    padding-right: 0;
-    border-top: 1px solid rgba($black, 0.12); // same lighter tone as the header divider
+    padding: $spacing-lg 0;
     margin: 1rem 1.5rem 0;
     flex-shrink: 0;
 }
 
-.clearBtn {
-    flex: 1;
+.clearBtn,
+.viewBtn {
     padding: 0.875rem;
-    background: $white;
     border: 2px solid $black;
-    border-radius: 2px;
+    border-radius: 10px;
     font-family: $font-mono;
     font-weight: 700;
     font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: $black;
     cursor: pointer;
+    box-shadow: $shadow-small;
     transition: all $transition-fast;
+
+    &:active {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+}
+
+.clearBtn {
+    flex: 1;
+    background: $white;
+    color: $black;
 
     &:hover {
         background: rgba($black, 0.04);
@@ -295,18 +177,8 @@
 
 .viewBtn {
     flex: 2;
-    padding: 0.875rem;
     background: $orange;
     color: $white;
-    border: 2px solid $black;
-    border-radius: 2px;
-    font-family: $font-mono;
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: all $transition-fast;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -318,15 +190,31 @@
 }
 
 .viewBtnCount {
+    font-weight: 400;
     animation: viewCountIn 0.18s ease-out;
 }
- 
+
 @keyframes viewCountIn {
     from { opacity: 0; transform: scale(0.85); }
     to   { opacity: 1; transform: scale(1); }
 }
- 
+
+// ── Disabled buttons ──────────────────────────────────────────
+.clearBtn:disabled,
+.viewBtn:disabled,
+.clearBtn:disabled:hover,
+.viewBtn:disabled:hover,
+.clearBtn:disabled:active,
+.viewBtn:disabled:active {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+.clearBtn:disabled:hover { background: $white; }
+.viewBtn:disabled:hover { background: $orange; }
+
 @media (prefers-reduced-motion: reduce) {
     .viewBtnCount { animation: none; }
 }
- 
