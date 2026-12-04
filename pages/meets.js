@@ -398,7 +398,7 @@ export default function Meets() {
 
                 {!hasConnections ? (
                     <div className={styles.empty}>
-                        <p className={styles.emptyText}>No meets yet. Connect with someone and they'll show up here.</p>
+                        <p className={styles.emptyText}>No meets yet. Connect with someone and they&apos;ll show up here.</p>
                         <div className={styles.emptyCard}>
                             <img src={`${POP}/handshake.svg`} alt="" width={96} height={96} />
                         </div>
