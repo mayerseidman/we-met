@@ -47,6 +47,7 @@ export default function Meets() {
     const [copyFeedback, setCopyFeedback] = useState(null)
     const [isMobile, setIsMobile] = useState(false)
     const [showIosHint, setShowIosHint] = useState(false)
+    const [cameBack, setCameBack] = useState(false)
 
     // Search + filters
     const [searchQuery, setSearchQuery] = useState('')
@@ -54,6 +55,7 @@ export default function Meets() {
     const [filters, setFilters] = useState({ festival: 'all', timePeriod: 'all' })
 
     const stickyRef = useRef(null)
+    const listScrollRef = useRef(0)
 
     useEffect(() => {
         const el = stickyRef.current
@@ -74,6 +76,11 @@ export default function Meets() {
         window.addEventListener('resize', check)
         return () => window.removeEventListener('resize', check)
     }, [])
+
+    useEffect(() => {
+        if (selectedConn) window.scrollTo(0, 0)
+        else if (cameBack) window.scrollTo(0, listScrollRef.current)
+    }, [selectedConn])
 
     useEffect(() => {
         if (typeof window === 'undefined') return
@@ -251,7 +258,7 @@ export default function Meets() {
             <div className={styles.page}>
                 <DetailView
                     conn={selectedConn}
-                    onBack={() => setSelectedConn(null)}
+                    onBack={() => { setSelectedConn(null); setCameBack(true) }}
                     formatTime={formatTime}
                     handleCopy={handleCopy}
                     copyFeedback={copyFeedback}
@@ -265,7 +272,7 @@ export default function Meets() {
     const hasResults = filteredConnections.length > 0
 
     return (
-        <div className={styles.page}>
+       <div className={`${styles.page} ${cameBack ? styles.slideBack : ''}`}>
             {!user && !loading && hasConnections && (
                 <div className={styles.topBanner}>
                     <span className={styles.topBannerText}>
@@ -298,7 +305,7 @@ export default function Meets() {
                 <div className={styles.topBanner}>
                     <span className={styles.topBannerText}>
                         <img src={`${POP}/smartphone.svg`} alt="" width={14} height={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-                        Tap Share, then Add to Home Screen
+                        Tap Share & Add to Home Screen
                     </span>
                     <button
                         className={styles.topBannerClose}
@@ -423,7 +430,7 @@ export default function Meets() {
                                     <button
                                         key={i}
                                         className={styles.card}
-                                        onClick={() => setSelectedConn(conn)}
+                                        onClick={() => { listScrollRef.current = window.scrollY; setSelectedConn(conn) }}
                                     >
                                         <div className={styles.cardAvatar}>
                                             <Avatar src={conn.photo} name={conn.name} size={44} />

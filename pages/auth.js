@@ -10,12 +10,13 @@ const POP = '/icons/pop'
 // Turn Supabase's technical errors into friendly ones
 const friendlyError = (message = '') => {
     const m = message.toLowerCase()
-    if (m.includes('invalid login')) return "Email or password doesn't match, try again :)"
+    if (m.includes('invalid login')) return "Email or password is nots correct, try again :)"
     if (m.includes('email not confirmed')) return 'Almost there! Confirm your email first, check your inbox :)'
     if (m.includes('already registered') || m.includes('already been registered')) return 'That email already has an account, try signing in :)'
     if (m.includes('password should be')) return 'Password needs at least 6 characters :)'
     if (m.includes('rate limit')) return 'Too many tries, give it a minute and try again'
     if (m.includes('fetch') || m.includes('network')) return "Can't connect right now, try again when you're online"
+    if (m.includes('invalid format') || m.includes('validate email')) return "That email doesn't look right :)"
     return 'Something went wrong, try again :)'
 }
 
@@ -45,6 +46,8 @@ export default function AuthPage() {
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
+    const [fieldErrors, setFieldErrors] = useState({})
+    const [badLogin, setBadLogin] = useState(false)
     const [verificationSent, setVerificationSent] = useState(false)
     const [forgotPassword, setForgotPassword] = useState(false)
     const emailRef = useRef(null)
@@ -62,10 +65,24 @@ export default function AuthPage() {
         return () => clearTimeout(t)
     }, [mode, forgotPassword, resetSent, verificationSent])
 
+    const clearErrors = () => {
+        setError(null)
+        setFieldErrors({})
+        setBadLogin(false)
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
+        const missing = {}
+        if (!email.trim()) missing.email = 'Email required :)'
+        if (!password) missing.password = 'Password required :)'
+        if (missing.email || missing.password) {
+            clearErrors()
+            setFieldErrors(missing)
+            return
+        }
         setLoading(true)
-        setError(null)
+        clearErrors()
 
         const { data, error } = mode === 'signup'
             ? await signUp(email, password)
@@ -73,6 +90,7 @@ export default function AuthPage() {
 
         if (error) {
             setError(friendlyError(error.message))
+            if (error.message.toLowerCase().includes('invalid login')) setBadLogin(true)
             setLoading(false)
             return
         }
@@ -94,8 +112,13 @@ export default function AuthPage() {
 
     const handleForgotPassword = async (e) => {
         e.preventDefault()
+        if (!email.trim()) {
+            setError(null)
+            setFieldErrors({ email: 'Email required :)' })
+            return
+        }
         setLoading(true)
-        setError(null)
+        clearErrors()
 
         const { error } = await resetPassword(email)
 
@@ -144,7 +167,7 @@ export default function AuthPage() {
                                 <p className={styles.subtitle}>Tap the link in the email to pick a new password.</p>
                                 <EmailProviders />
                                 <p className={styles.toggle}>
-                                    <button type="button" className={styles.toggleBtn} onClick={() => { setForgotPassword(false); setResetSent(false); setError(null); }}>
+                                    <button type="button" className={styles.toggleBtn} onClick={() => { setForgotPassword(false); setResetSent(false); clearErrors(); }}>
                                         Back to Sign In
                                     </button>
                                 </p>
@@ -154,18 +177,19 @@ export default function AuthPage() {
                                 <p className={styles.subtitle}>
                                     Enter your email and we&apos;ll send you a reset link.
                                 </p>
-                                <form onSubmit={handleForgotPassword} className={styles.form}>
+                                <form onSubmit={handleForgotPassword} className={styles.form} noValidate>
                                     <div className={styles.formGroup}>
                                         <label className={styles.label}>Email</label>
                                         <input
                                             ref={emailRef}
                                             type="email"
                                             value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            className={styles.input}
+                                            onChange={(e) => { setEmail(e.target.value); setFieldErrors(f => ({ ...f, email: null })) }}
+                                            className={`${styles.input} ${fieldErrors.email ? styles.inputError : ''}`}
                                             placeholder="your@email.com"
                                             required
                                         />
+                                        {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
                                     </div>
                                     {error && <p className={styles.error}>{error}</p>}
                                     <button type="submit" className={styles.submitBtn} disabled={loading}>
@@ -173,7 +197,7 @@ export default function AuthPage() {
                                     </button>
                                 </form>
                                 <p className={styles.toggle}>
-                                    <button type="button" className={styles.toggleBtn} onClick={() => { setForgotPassword(false); setError(null); }}>
+                                    <button type="button" className={styles.toggleBtn} onClick={() => { setForgotPassword(false); clearErrors(); }}>
                                         Back to Sign In
                                     </button>
                                 </p>
@@ -182,30 +206,32 @@ export default function AuthPage() {
                     </>
                 ) : (
                     <>
-                        <form onSubmit={handleSubmit} className={styles.form}>
+                        <form onSubmit={handleSubmit} className={styles.form} noValidate>
                             <div className={styles.formGroup}>
                                 <label className={styles.label}>Email</label>
                                 <input
                                     ref={emailRef}
                                     type="email"
                                     value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className={styles.input}
+                                    onChange={(e) => { setEmail(e.target.value); setFieldErrors(f => ({ ...f, email: null })); setBadLogin(false) }}
+                                    className={`${styles.input} ${fieldErrors.email || badLogin ? styles.inputError : ''}`}
                                     placeholder="your@email.com"
                                     required
                                 />
+                                {fieldErrors.email && <p className={styles.fieldError}>{fieldErrors.email}</p>}
                             </div>
                             <div className={styles.formGroup}>
                                 <label className={styles.label}>Password</label>
                                 <input
                                     type="password"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className={styles.input}
+                                    onChange={(e) => { setPassword(e.target.value); setFieldErrors(f => ({ ...f, password: null })); setBadLogin(false) }}
+                                    className={`${styles.input} ${fieldErrors.password || badLogin ? styles.inputError : ''}`}
                                     placeholder="minimum 6 characters"
                                     required
                                     minLength={6}
                                 />
+                                {fieldErrors.password && <p className={styles.fieldError}>{fieldErrors.password}</p>}
                             </div>
                             {error && (
                                 <p className={styles.error}>{error}</p>
@@ -228,7 +254,7 @@ export default function AuthPage() {
                                     className={styles.toggleBtn}
                                     onClick={() => {
                                         setForgotPassword(true)
-                                        setError(null)
+                                        clearErrors()
                                     }}
                                 >
                                     Forgot Password?
@@ -245,7 +271,7 @@ export default function AuthPage() {
                                 className={styles.toggleBtn}
                                 onClick={() => {
                                     setMode(mode === 'signup' ? 'signin' : 'signup')
-                                    setError(null)
+                                    clearErrors()
                                 }}
                             >
                                 {mode === 'signup' ? 'Sign In' : 'Create Account'}

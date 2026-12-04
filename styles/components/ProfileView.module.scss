@@ -84,7 +84,7 @@
 // ── About Card ────────────────────────────────────────────────
 .aboutCard {
     background: $white;
-    border: 2.5px solid #080666;
+    border: 2px solid #080666;
     border-radius: 6px;
     padding: $spacing-md;
     box-shadow: $shadow-small;
@@ -152,34 +152,12 @@
     margin: 16px 0;
 }
 
-// ── Contact Rows ──────────────────────────────────────────────
+// ── Contact Rows (inside one card, like About) ──────────────
 .contactRow {
     display: flex;
     align-items: center;
     gap: $spacing-md;
-    padding: 1rem;
-    border: 2.5px solid #080666;
-    border-radius: 6px;
-    margin-bottom: $spacing-md;
-    background: $white;
-    box-shadow: $shadow-small;
-    transition: all $transition-fast;
-    text-decoration: none;
     color: $black;
-
-    &:hover {
-        transform: translate(-1px, -1px);
-        box-shadow: $shadow-medium;
-    }
-
-    &:active {
-        transform: translate(2px, 2px);
-        box-shadow: $shadow-small;
-    }
-
-    &:last-child {
-        margin-bottom: 0;
-    }
 }
 
 .contactIcon {
@@ -242,7 +220,7 @@
     font-family: $font-mono;
     font-size: 0.875rem;
     font-weight: 600;
-    color: $medium-gray;
+    color: $black;
     cursor: pointer;
     text-decoration: underline;
     margin-top: $spacing-md;

@@ -12,6 +12,7 @@ export default function EventDropdown({ selectedEvent, onEventChange, onOpenDraw
     const [search, setSearch] = useState("");
     const dropdownRef = useRef(null);
     const searchRef = useRef(null);
+    const menuRef = useRef(null);
 
     const filteredEvents = EVENTS.filter(event =>
         event.name.toLowerCase().includes(search.toLowerCase())
@@ -30,7 +31,10 @@ export default function EventDropdown({ selectedEvent, onEventChange, onOpenDraw
 
     useEffect(() => {
         if (isOpen && searchRef.current) {
-            setTimeout(() => searchRef.current?.focus(), 50);
+            setTimeout(() => {
+                searchRef.current?.focus({ preventScroll: true });
+                menuRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }, 50);
         }
     }, [isOpen]);
 
@@ -78,7 +82,7 @@ export default function EventDropdown({ selectedEvent, onEventChange, onOpenDraw
                 </svg>
             </button>
             {isOpen && (
-                <div className={styles.menu}>
+                <div className={styles.menu} ref={menuRef}>
                     <div className={styles.searchWrapper}>
                         <svg className={styles.searchIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>

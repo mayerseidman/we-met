@@ -172,6 +172,7 @@
     color: $orange;
     cursor: pointer;
     text-decoration: underline;
+    padding-left: 2px;
 
     &:hover {
         color: $black;
@@ -274,4 +275,21 @@
     text-transform: none;
     letter-spacing: 0;
     margin: 0 0 $spacing-2xl; // more breathing room before form
+}
+
+// ── Per-field errors (match the Profile form) ─────────────────
+.input.inputError {
+    border-color: $error-red;
+    background: $error-bg;
+}
+
+.input.inputError:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px $error-bg inset;
+}
+
+.fieldError {
+    color: $error-red;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0.45rem 0 0;
 }

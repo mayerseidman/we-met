@@ -1,5 +1,8 @@
 @import '../variables';
 
+// One gap used between every section (hero → How It Works → Why We Built It)
+$section-gap: clamp(96px, 12vw, 160px);
+
 // ══════════════════════════════════════════════════════════════
 // MarketingLanding — neobrutalist marketing page
 // ══════════════════════════════════════════════════════════════
@@ -91,13 +94,11 @@
 
 .hero {
     position: relative;
-    min-height: 580px;
-    height: 90vh;
-    max-height: 720px;
+    min-height: 660px; // room for the bubbles to spread out; height follows content so the gap below is exact
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: $space-2xl 20px $space-xl;
+    padding: $space-2xl 20px $section-gap;
     overflow: hidden;
 
     @media (max-width: 480px) {
@@ -172,7 +173,7 @@
 .bubble6  { top: 60%; right: 14%; animation-delay: 1.8s; transform: rotate(3deg); background: $white; &::after { border-top-color: $white; } display: none; @media (min-width: $mobile) { display: inline-flex; } }
 .bubble7  { bottom: 16%; left: 18%; animation-delay: 2.6s; transform: rotate(-5deg); background: $yellow; &::after { border-top-color: $yellow; } display: none; @media (min-width: $mobile) { display: inline-flex; } }
 .bubble8  { bottom: 20%; right: 18%; animation-delay: 3.4s; transform: rotate(4deg); background: $purple; color: $white; &::after { border-top-color: $purple; } display: none; @media (min-width: $mobile) { display: inline-flex; } }
-.bubble9  { top: 38%; right: 18%; animation-delay: 1.1s; transform: rotate(6deg); background: $orange-light; color: $white; font-size: 0.85rem; padding: 8px 12px; &::after { border-top-color: $orange-light; } display: none; @media (min-width: $mobile) { display: inline-flex; } }
+.bubble9  { top: 46%; right: 9%; animation-delay: 1.1s; transform: rotate(6deg); background: $orange-light; color: $white; font-size: 0.85rem; padding: 8px 12px; &::after { border-top-color: $orange-light; } display: none; @media (min-width: $mobile) { display: inline-flex; } }
 .bubble10 { top: 64%; left: 14%; animation-delay: 2.2s; transform: rotate(-7deg); background: $neon-green; color: $black; font-size: 0.85rem; padding: 8px 12px; &::after { border-top-color: $neon-green; } display: none; @media (min-width: $mobile) { display: inline-flex; } }
 
 // ── Floating icons ────────────────────────────────────────────
@@ -190,7 +191,7 @@
     @media (max-width: 350px) { display: none; }
 }
 
-.heart1       { top: 6%; left: 48%; animation-delay: 0.7s; transform: rotate(12deg); @media (max-width: 350px) { display: none; } }
+.heart1       { top: 7%; left: 30%; animation-delay: 0.7s; transform: rotate(12deg); @media (max-width: 350px) { display: none; } }
 .heart2       { top: 48%; right: 2%; animation-delay: 2s; transform: rotate(-8deg); @media (max-width: 480px) { display: none; } }
 .heart3       { bottom: 9%; left: 80%; animation-delay: 1.4s; transform: rotate(-12deg); @media (max-width: 350px) { display: none; } }
 .cropTopRight { top: 24px; right: 40px; animation-delay: 0.4s; transform: rotate(18deg); @media (max-width: 350px) { display: none; } }
@@ -360,14 +361,29 @@
 .section {
     position: relative;
     overflow: hidden;
-    padding: clamp(48px, 6vw, 80px) $space-lg;
-    padding-top: clamp(80px, 10vw, 64px);
+    padding: $section-gap $space-lg 0; // gap lives on top only, so every section-to-section gap is identical
     max-width: 1080px;
     margin: 0 auto;
 
+    &:last-of-type {
+        padding-bottom: $section-gap;
+    }
+
     @media (max-width: 480px) {
-        padding: $space-lg $space-md;
-        padding-top: $space-2xl;
+        padding: $space-2xl $space-md 0;
+
+        &:last-of-type {
+            padding-bottom: $space-2xl;
+        }
+    }
+}
+
+// Hero already supplies the gap above How It Works
+.sectionFirst {
+    padding-top: 0;
+
+    @media (max-width: 480px) {
+        padding-top: $space-2xl; // phone hero is full-screen, keep breathing room
     }
 }
 
@@ -1034,5 +1050,22 @@
         opacity: 1 !important;
         transform: none !important;
         transition: none !important;
+    }
+}
+
+// ══════════════════════════════════════════════════════════════
+// Tablet: below ~900px the inner bubbles overlap the headline/buttons
+// (iPad mini is 768px)
+// ══════════════════════════════════════════════════════════════
+
+@media (max-width: 899px) {
+    // Hide only the bubbles that sit close to the headline/buttons; keep the outer ones
+    .bubble5, .bubble6, .bubble7, .bubble8, .bubble9 {
+        display: none;
+    }
+    .bubble6 {
+        display: initial;
+        top: 62%;
+        right: 4%;
     }
 }

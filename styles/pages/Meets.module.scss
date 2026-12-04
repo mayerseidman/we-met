@@ -6,6 +6,7 @@
     min-height: calc(100vh - 80px);
     padding-bottom: 6rem;
     font-family: $font-mono;
+    overflow-x: clip;
 }
 
 .stickyTop {
@@ -22,6 +23,24 @@
     .searchRow {
         margin-bottom: 0; // the padding above replaces it
     }
+}
+
+@keyframes slideInFromRight {
+    from { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes slideInFromLeft {
+    from { opacity: 0; transform: translateX(-32px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.slideBack {
+    animation: slideInFromLeft 0.25s ease-out;
+}
+
+.slideBack .inner,
+.slideBack .stickyTop {
+    animation: none;
 }
 
 .inner {
@@ -366,7 +385,8 @@
 
 .detailPage {
     width: 100%;
-    animation: detailFadeInUp 0.2s ease-out;
+/*    animation: detailFadeInUp 0.2s ease-out;
+*/    animation: slideInFromRight 0.25s ease-out;
 }
 
 .detailInner {

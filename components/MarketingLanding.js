@@ -322,7 +322,7 @@ const HeroSection = ({ heroRef, bubbles, icons, waving, onIconClick, onGetStarte
                     Sign In
                 </button>
             </div>
-            <p className={styles.noAccountNote}>No account needed. Free forever.</p>
+            <p className={styles.noAccountNote}>No Account Needed. Free Forever.</p>
         </div>
     </section>
 );
@@ -404,6 +404,8 @@ export default function MarketingLanding() {
 
         const tag = 'background:#F5722F;color:#FFE066;padding:6px 12px;border-radius:6px;font-family:ui-monospace,monospace;font-weight:600;';
         const sub = 'color:#0C098C;font-family:ui-monospace,monospace;font-size:11px;';
+        console.log('%c👋 Hey, festival people.', tag);
+        console.log('%cBuilt for the kind of people who hug strangers and mean it.', sub);
     }, []);
 
     // Scroll parallax on hero decorations

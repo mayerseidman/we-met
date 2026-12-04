@@ -1,7 +1,7 @@
 import { signOut } from '../lib/auth'
 import { useRouter } from 'next/router'
 import Avatar from './Avatar'
-import { toast } from '../lib/toast'
+import { toastFrom } from '../lib/toast'
 import styles from "../styles/components/ProfileView.module.scss";
 
 // ══════════════════════════════════════════════════════════════
@@ -18,7 +18,7 @@ const ProfileView = ({ profile, onEdit, user, authLoading }) => {
         }
         localStorage.removeItem('we-met-auth')
         router.push('/profile')
-        toast('👋 Come Back Again!', { delay: 300 })
+        toastFrom('goodbye', { delay: 300 })
     }
 
     const handleSignInClick = () => router.push('/auth?mode=signin&redirect=/profile')
@@ -122,21 +122,24 @@ const ContactSection = ({ profile }) => {
     return (
         <div className={styles.section}>
             <h2 className={styles.sectionLabel}>CONTACT</h2>
-            {profile.phone && (
-                <ContactRow icon={<IconPhone />} text={profile.phone} />
-            )}
-            {profile.instagram && (
-                <ContactRow icon={<IconInstagram />} text={`@${profile.instagram.replace(/^@+/, '')}`} />
-            )}
+            <div className={styles.aboutCard}>
+                {profile.phone && (
+                    <ContactRow icon={<IconPhone />} text={profile.phone} />
+                )}
+                {profile.phone && profile.instagram && (
+                    <div className={styles.aboutDivider}></div>
+                )}
+                {profile.instagram && (
+                    <ContactRow icon={<IconInstagram />} text={`@${profile.instagram.replace(/^@+/, '')}`} />
+                )}
+            </div>
         </div>
     );
 };
 
 const ContactRow = ({ icon, text }) => (
     <div className={styles.contactRow}>
-        <div className={styles.contactIcon}>
-            <div className={styles.aboutIcon}>{icon}</div>
-        </div>
+        <div className={styles.contactIcon}>{icon}</div>
         <span className={styles.contactText}>{text}</span>
     </div>
 );
