@@ -7,8 +7,9 @@ import { useStorage } from "../hooks/useStorage";
 import Avatar from './Avatar'
 import { saveMeet, meetExists } from '../lib/db'
 import WhatToDoModal from "./WhatToDoModal";
-import toastStyles from "../styles/components/Toast.module.scss";
+import { meetKey } from '../constants/constants';
 
+import toastStyles from "../styles/components/Toast.module.scss";
 import styles from "../styles/components/ScanQR.module.scss";
 
 const POP = '/icons/pop';
@@ -79,12 +80,7 @@ export default function ScanQR({
             const success = await addConnectionRef.current(newConnection);
             if (success) {
                 if (userRef.current) {
-                    const exists = await meetExists(
-                        userRef.current.id,
-                        newConnection.connectedUserId,
-                        newConnection.name,
-                        newConnection.phone
-                    );
+                    const exists = await meetExists(userRef.current.id, newConnection);
                     if (!exists) {
                         saveMeet(userRef.current.id, newConnection).catch(err =>
                             console.error('Failed to sync meet to Supabase:', err)
@@ -139,12 +135,8 @@ export default function ScanQR({
             }
             try {
                 const connectionData = JSON.parse(decodedText);
-                const existing = connectionsRef.current.find(conn => {
-                    if (connectionData.userId && conn.connectedUserId) {
-                        return conn.connectedUserId === connectionData.userId;
-                    }
-                    return conn.name === connectionData.name && conn.phone === connectionData.phone;
-                });
+                const scannedKey = meetKey(connectionData);
+                const existing = connectionsRef.current.find(conn => meetKey(conn) === scannedKey);
                 if (existing) {
                     setDuplicate({
                         name: existing.name,

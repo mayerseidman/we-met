@@ -35,6 +35,40 @@
     .charCountBump { animation: none; }
 }
 
+.orDivider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: calc(-1 * #{$spacing-lg} + 8px) 0 calc(-1 * #{$spacing-lg} + 6px);
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba($black, 0.15);
+    }
+
+    span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: $dark-gray;
+    }
+}
+
+.orDividerError {
+    span {
+        color: $error-red;
+    }
+
+    &::before,
+    &::after {
+        background: rgba($error-red, 0.5);
+    }
+}
+
 .devMode {
     position: fixed;
     top: 10px;

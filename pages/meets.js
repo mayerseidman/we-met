@@ -340,7 +340,7 @@ export default function Meets() {
                                 <input
                                     className={styles.searchInput}
                                     type="text"
-                                    placeholder="Search by name or event..."
+                                    placeholder="Name or event..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                 />

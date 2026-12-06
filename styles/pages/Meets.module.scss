@@ -314,18 +314,19 @@
         opacity: 0.8;
         color: $dark-orange;
     }
-
     .cardMetaEvent {
         flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
     }
 
     .cardMetaEventText {
         display: inline-block !important;
+        flex-shrink: 1;
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        min-width: 0;
-        max-width: 100%;
     }
 }
 
@@ -845,3 +846,8 @@
         background: $white;
     }
 }
+
+/*@media (max-width: 380px) {
+    .cardMeta > span:first-child,
+    .cardMetaDivider { display: none; }
+}*/

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { useRouter } from 'next/router';
 
 import { toast, toastFrom } from '../lib/toast';
@@ -15,6 +15,7 @@ import { saveUserProfile, uploadAvatar } from '../lib/db'
 import styles from "../styles/pages/Profile.module.scss";
 
 import { 
+    hasContact,
     isValidPhone, 
     FORM_FIELDS, 
     SAMPLE_DATA, 
@@ -136,7 +137,7 @@ export default function ProfilePage({ user, authLoading }) {
 
     useEffect(() => {
         if (!initialProfile) {
-            setHasChanges(!!(editingProfile.name && editingProfile.phone));
+            setHasChanges(!!(editingProfile.name && hasContact(editingProfile)));
         } else {
             setHasChanges(JSON.stringify(editingProfile) !== JSON.stringify(initialProfile));
         }
@@ -271,7 +272,12 @@ export default function ProfilePage({ user, authLoading }) {
             isSaved: false,
         });
     };
-    const isFormValid = editingProfile.name && isValidPhone(editingProfile.phone) && hasChanges;
+    const isFormValid = editingProfile.name && hasContact(editingProfile) && hasChanges;
+    // Both contact fields left empty (after trying to save, or after leaving both fields)
+    const contactMissing =
+        (showErrors || devMode.showErrors || (touched.phone && touched.instagram)) &&
+        !(editingProfile.phone || '').trim() &&
+        !(editingProfile.instagram || '').replace(/^@+/, '').trim();
     
     return (
         <div className={styles.container}>
@@ -297,14 +303,19 @@ export default function ProfilePage({ user, authLoading }) {
                         )}
                         <form onSubmit={handleSubmit} className={styles.form}>
                             {FORM_FIELDS.map(field => (
-                               <FormField
-                                   key={field.name}
-                                   field={field}
-                                   value={editingProfile[field.name]}
-                                   onChange={handleChange}
-                                   onBlur={() => handleBlur(field.name)}
-                                   showError={(devMode.showErrors || showErrors) || touched[field.name]}
-                               />
+                                <Fragment key={field.name}>
+                                    {field.name === 'instagram' && (
+                                        <div className={`${styles.orDivider} ${contactMissing ? styles.orDividerError : ''}`} aria-hidden="true"><span>or</span></div>
+                                    )}
+                                    <FormField
+                                        field={field}
+                                        value={editingProfile[field.name]}
+                                        onChange={handleChange}
+                                        onBlur={() => handleBlur(field.name)}
+                                        showError={(devMode.showErrors || showErrors) || touched[field.name]}
+                                        contactMissing={contactMissing}
+                                    />
+                                </Fragment>
                             ))}
                             <PhotoUpload
                                 photoPreview={photoPreview}

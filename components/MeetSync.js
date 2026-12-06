@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { storageManager } from '../lib/storage/StorageManager';
+import { meetKey } from '../constants/constants';
 import { syncPendingMeets, getMeets } from '../lib/db';
 
 // Keeps this device and Supabase in step for signed-in users:
 //  1. uploads meets that only exist on this device (e.g. scanned offline)
 //  2. downloads meets that only exist in the cloud (e.g. new device)
 // Runs on app open and whenever the device comes back online.
-
-const meetKey = (m) =>
-    m.connectedUserId || m.connected_user_id || `${m.name}|${m.phone || ''}`;
 
 async function restoreMissingMeets(userId, localMeets) {
     const remote = await getMeets(userId);

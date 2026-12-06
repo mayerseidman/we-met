@@ -23,6 +23,10 @@ a {
     text-decoration: none;
 }
 
+p {
+    text-wrap: pretty;
+}
+
 * {
     box-sizing: border-box;
 }

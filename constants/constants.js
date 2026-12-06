@@ -6,6 +6,26 @@ export const isValidPhone = (phone = '') => {
     return digits.length >= 7 && digits.length <= 15;
 };
 
+// Profile needs at least one way to reach you
+export const CONTACT_MISSING_MESSAGE = 'Add a phone or Instagram :)';
+
+export const hasContact = (profile = {}) => {
+    const phone = (profile.phone || '').trim();
+    const instagram = (profile.instagram || '').replace(/^@+/, '').trim();
+    if (phone && !isValidPhone(phone)) return false;
+    return !!(phone || instagram);
+};
+
+// One way to tell meets apart: account ID if they have one, otherwise name + phone + Instagram
+export const meetKey = (m = {}) => {
+    const id = m.connectedUserId || m.connected_user_id || m.userId;
+    if (id) return `id:${id}`;
+    const name = (m.name || '').trim().toLowerCase();
+    const phone = (m.phone || '').replace(/\D/g, '');
+    const ig = (m.instagram || '').replace(/^@+/, '').trim().toLowerCase();
+    return `${name}|${phone}|${ig}`;
+};
+
 // Form field definitions
 export const FORM_FIELDS = [
     {
@@ -21,8 +41,7 @@ export const FORM_FIELDS = [
         label: 'PHONE',
         type: 'tel',
         placeholder: 'What are your digits?',
-        required: true,
-        errorMessage: 'Phone required :)',
+        required: false,
         invalidMessage: "Hmm, that number doesn't look right :)",
     },
     {

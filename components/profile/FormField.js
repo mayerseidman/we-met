@@ -1,27 +1,28 @@
 import { useState, useEffect, useRef } from "react";
-import { isValidPhone } from '../../constants/constants';
+import { isValidPhone, CONTACT_MISSING_MESSAGE } from '../../constants/constants';
 import styles from '../../styles/pages/Profile.module.scss';
 
-const FormField = ({ field, value, onChange, showError, onBlur }) => {
+const FormField = ({ field, value, onChange, showError, onBlur, contactMissing }) => {
     const { name, label, type, placeholder, required, errorMessage, invalidMessage, icon } = field;
     const textareaRef = useRef(null);
     const ABOUT_MAX = 60;
     
     let hasError = false;
     let displayMessage = errorMessage;
-    
-    if (showError && required) {
-        if (name === 'phone') {
-            if (!value) {
-                hasError = true;
-                displayMessage = errorMessage;
-            } else if (!isValidPhone(value)) {
-                hasError = true;
-                displayMessage = invalidMessage;
-            }
-        } else {
-            hasError = !value;
+
+    if (showError) {
+        if (name === 'phone' && value && !isValidPhone(value)) {
+            hasError = true;
+            displayMessage = invalidMessage;
+        } else if (required && !value) {
+            hasError = true;
         }
+    }
+
+    // Neither phone nor Instagram filled in: both go red, message shows once under Instagram
+    if (contactMissing && (name === 'phone' || name === 'instagram')) {
+        hasError = true;
+        displayMessage = name === 'instagram' ? CONTACT_MISSING_MESSAGE : null;
     }
     
     const inputClassName = hasError ? styles.error : '';

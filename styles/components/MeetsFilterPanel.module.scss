@@ -98,7 +98,7 @@
     justify-content: space-between;
     padding: $spacing-lg $spacing-lg $spacing-md;
     border-bottom: 1px solid rgba($black, 0.12);
-    margin: 0 0 1rem;
+    margin: 0;
     flex-shrink: 0;
 }
 
@@ -143,6 +143,10 @@
     padding: $spacing-lg 0;
     margin: 1rem 1.5rem 0;
     flex-shrink: 0;
+}
+
+.panelMobile .footer {
+    border-top: 1px solid rgba($black, 0.12);
 }
 
 .clearBtn,
@@ -217,4 +221,18 @@
 
 @media (prefers-reduced-motion: reduce) {
     .viewBtnCount { animation: none; }
+}
+
+// Phones: stop swipes on the backdrop/panel from scrolling the page behind
+.backdrop {
+    touch-action: none;
+}
+
+.header,
+.footer {
+    touch-action: none;
+}
+
+.body {
+    overscroll-behavior: contain; // scrolling inside the panel never spills onto the page
 }

@@ -167,23 +167,21 @@ export default function MeetsFilterPanel({
 
     // Lock page scroll without the scrollbar jump
     useEffect(() => {
+        if (isMobile) return; // phones: handled with CSS touch-action instead
         const html = document.documentElement;
         const body = document.body;
         const scrollbarWidth = window.innerWidth - html.clientWidth;
         const prev = {
             htmlOverflow: html.style.overflow,
-            bodyOverflow: body.style.overflow,
             bodyPadding: body.style.paddingRight,
         };
         html.style.overflow = "hidden";
-        body.style.overflow = "hidden";
         if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
         return () => {
             html.style.overflow = prev.htmlOverflow;
-            body.style.overflow = prev.bodyOverflow;
             body.style.paddingRight = prev.bodyPadding;
         };
-    }, []);
+    }, [isMobile]);
 
     const handleClose = () => {
         setClosing(true);
