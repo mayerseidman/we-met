@@ -25,6 +25,27 @@
     }
 }
 
+.aboutLocation {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: $black;
+    overflow-wrap: anywhere;
+
+    svg {
+        color: $dark-orange;
+        flex-shrink: 0;
+    }
+}
+
+.aboutDivider {
+    height: 1px;
+    background: rgba($black, 0.1);
+    margin: 0.75rem 0;
+}
+
 @keyframes slideInFromRight {
     from { opacity: 0; transform: translateX(32px); }
     to   { opacity: 1; transform: none; }
@@ -551,6 +572,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-decoration: none;
+
+    &[href]:hover {
+        color: $orange;
+        text-decoration: underline;
+    }
 }
 
 .contactActionQuiet {

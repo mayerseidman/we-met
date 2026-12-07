@@ -110,6 +110,7 @@ export default function ConnectPage({ onDropdownToggle }) {
              pt: devProfile.photoUrl ? devProfile.photoUrl.split('?')[0].split('.').pop() : null,
              event: selectedEvent,
              userId: user?.id || null,
+             location: (devProfile.location || '').slice(0, 40) || null,
          })
         : "";
 

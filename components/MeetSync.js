@@ -18,6 +18,7 @@ async function restoreMissingMeets(userId, localMeets) {
             name: row.name,
             phone: row.phone || null,
             instagram: row.instagram || null,
+            location: row.location || null,
             about: row.about || null,
             photo: row.photo_url || null,
             connectedUserId: row.connected_user_id || null,

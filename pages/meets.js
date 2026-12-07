@@ -504,11 +504,18 @@ function DetailView({ conn, onBack, formatTime, handleCopy, copyFeedback }) {
             </div>
 
             <div className={styles.detailContent}>
-                {conn.about && (
+                {(conn.location || conn.about) && (
                     <div className={styles.detailSection}>
                         <div className={styles.detailSectionLabel}>About</div>
                         <div className={styles.aboutTile}>
-                            <p className={styles.detailAboutText}>{conn.about}</p>
+                            {conn.location && (
+                                <div className={styles.aboutLocation}>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+                                    {conn.location}
+                                </div>
+                            )}
+                            {conn.location && conn.about && <div className={styles.aboutDivider} />}
+                            {conn.about && <p className={styles.detailAboutText}>{conn.about}</p>}
                         </div>
                     </div>
                 )}
@@ -521,7 +528,7 @@ function DetailView({ conn, onBack, formatTime, handleCopy, copyFeedback }) {
                                 <div className={styles.contactIconBadge}>
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 5.82 5.82l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                                 </div>
-                                <span className={styles.contactValue}>{conn.phone}</span>
+                                <a className={styles.contactValue} href={`tel:${conn.phone.replace(/[^\d+]/g, '')}`}>{conn.phone}</a>
                                 <button
                                     className={`${styles.contactActionQuiet} ${copyFeedback === 'phone' ? styles.contactActionCopied : ''}`}
                                     onClick={() => handleCopy(conn.phone, 'phone')}

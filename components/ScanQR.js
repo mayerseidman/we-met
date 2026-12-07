@@ -164,6 +164,7 @@ export default function ScanQR({
                     event: selectedEventRef.current || 'Unknown',
                     scannedAt: new Date().toISOString(),
                     qrData: decodedText,
+                    location: connectionData.location || null,
                 };
                 const theirEvent = connectionData.event || connectionData.e || connectionData.ev || null;
                 const myEvent = selectedEventRef.current;
