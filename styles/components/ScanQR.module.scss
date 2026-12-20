@@ -11,6 +11,22 @@
     font-family: $font-mono;
 }
 
+
+// "Show QR / Scan QR" title (ConnectTitle)
+.title {
+    text-align: center;
+    padding: 1.25rem 0 1rem;
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: $white;
+}
+
+.titleLight {
+    color: $black;
+}
+
 .inner {
     display: flex;
     flex-direction: column;

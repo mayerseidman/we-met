@@ -2,16 +2,16 @@ import styles from "../styles/components/ConnectPopover.module.scss";
 
 const ACTIONS = [
     {
-        id: "show",
-        label: "SHOW QR",
-        description: "Let them scan you",
+        id: "show", // opens Show; the Show | Scan toggle comes next
+        label: "IN PERSON",
+        description: "Show or scan a QR",
         icon: <img src="/icons/pop/qr-code.svg" alt="" width={24} height={24} />,
     },
     {
-        id: "scan",
-        label: "SCAN QR",
-        description: "Scan someone else",
-        icon: <img src="/icons/pop/camera.svg" alt="" width={24} height={24} />,
+        id: "upload",
+        label: "UPLOAD",
+        description: "Texts, notes, screenshots",
+        icon: <img src="/icons/pop/image.svg" alt="" width={24} height={24} />,
     },
 ];
 

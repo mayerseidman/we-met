@@ -4,6 +4,7 @@ import EmptyState from "./EmptyState";
 import EventDrawer from "./EventDrawer";
 import EventDropdown from "./EventDropdown";
 import { useStorage } from "../hooks/useStorage";
+import ConnectTitle from "./ConnectTitle";
 import Avatar from './Avatar'
 import { saveMeet, meetExists } from '../lib/db'
 import WhatToDoModal from "./WhatToDoModal";
@@ -211,8 +212,7 @@ export default function ScanQR({
     if (devMode.noProfile || !profile) {
         return (
             <div style={{ background: '#FFEFD7', minHeight: '100vh', paddingBottom: '5rem' }}>
-                <h1 style={{ textAlign: 'center', padding: '1.25rem 0 1rem', fontSize: '2rem', margin: '0', fontWeight: 900, fontFamily: 'inherit', color: '#080666' }}>                    Scan QR
-                </h1>
+                <ConnectTitle active="scan" titleClassName={`${styles.title} ${styles.titleLight}`} />
                 <div style={{ maxWidth: '375px', margin: '0 auto' }}>
                     <EmptyState onSetEditing={onSetEditing} />
                 </div>
@@ -222,9 +222,7 @@ export default function ScanQR({
 
     return (
         <div className={styles.scanQr}>
-            <h1 style={{ textAlign: 'center', padding: '1.25rem 0 1rem', fontSize: '2rem', margin: '0', fontWeight: 900, fontFamily: 'inherit', color: '#fff' }}>
-                Scan QR
-            </h1>
+            <ConnectTitle active="scan" dark titleClassName={styles.title} />
             <div className={styles.inner}>
                 <div className={styles.viewfinder}>
                     <span className={`${styles.corner} ${styles.cornerTL}`} />

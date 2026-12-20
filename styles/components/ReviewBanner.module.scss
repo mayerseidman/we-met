@@ -1,0 +1,95 @@
+@use '../variables' as *;
+
+// "N Meets to Review" — same card as a meet, orange count badge in the avatar spot.
+// Not dismissable; disappears when the review queue is empty.
+.banner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    margin-bottom: 20px; // same as the gap between list groups
+    padding: 0.875rem $spacing-md;
+    background: $white;
+    border: $border-medium;
+    border-radius: 6px;
+    box-shadow: $shadow-small;
+    font-family: $font-mono;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover {
+        opacity: 0.8;
+        transform: translate(-1px, -1px);
+        box-shadow: $shadow-medium;
+        border-color: $orange;
+    }
+
+    &:active {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+}
+
+// orange circle with the count, same size as a meet's avatar
+.badge {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: $orange;
+    border: 2px solid $black;
+    color: $white;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 rgba($black, 0.25); // stand-in — see note below
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+// same as .cardName
+.title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $black;
+    margin-bottom: 0.25rem;
+}
+
+// same as .cardMeta text
+.sub {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: $dark-gray;
+}
+
+.chevron {
+    flex-shrink: 0;
+    color: $black;
+    transition: color $transition-fast;
+}
+
+.banner:hover .chevron {
+    color: $orange;
+}
+
+@keyframes badgeBounce {
+    0%, 100% { transform: translateX(0); }
+    30%      { transform: translateX(-3px); }
+    60%      { transform: translateX(2px); }
+}
+
+.banner:hover .badge {
+    animation: badgeBounce 0.65s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .banner:hover .badge { animation: none; }
+}

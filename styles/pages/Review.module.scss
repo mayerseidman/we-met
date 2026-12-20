@@ -1,0 +1,521 @@
+@import '../variables';
+
+// clips the card as it flies off, so the page never scrolls sideways
+.screen {
+    width: 100%;
+    overflow-x: clip;
+}
+
+.page {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: $spacing-lg $spacing-md 140px; // clears the bottom nav
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    font-family: $font-mono; // same as the rest of the app
+}
+
+.title {
+    margin: 0;
+    font-family: $font-mono;
+    text-align: center;
+    color: $black;
+}
+
+// counter + bar sit together as one unit under the title
+.progressHead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: -10px;          // close under the title
+    margin-bottom: $spacing-sm; // a bit more room before the card
+}
+
+.counter {
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $dark-gray;
+}
+
+// one bar, drawn like the rest of the app (navy outline, white track)
+.bar {
+    width: 100%;
+    height: 12px;
+    border: 2px solid $black;
+    border-radius: 6px;
+    background: $white;
+    overflow: hidden;
+}
+
+.barFill {
+    display: block;
+    height: 100%;
+    background: $orange;
+    transition: width 0.6s ease;
+}
+
+// ── the deck ──
+.deck {
+    position: relative;
+    padding-top: 6px; // room for the card peeking behind
+}
+
+.peek {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 24px;
+    background: $white;
+    border: $border-medium;
+    border-radius: 6px;
+    box-shadow: $shadow-small;
+    opacity: 0.6;
+}
+
+// next card rises from the peek position behind
+@keyframes cardIn {
+    from { opacity: 0.6; transform: translateY(-6px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+}
+
+// save: flicked off up and to the right
+@keyframes leaveSave {
+    to { opacity: 0; transform: translate(120%, -18%) rotate(14deg); }
+}
+
+// skip: tossed off down and to the left
+@keyframes leaveSkip {
+    to { opacity: 0; transform: translate(-120%, 14%) rotate(-12deg); }
+}
+
+.card {
+    position: relative;
+    padding: 1.25rem; // same as the Profile page content
+    background: $white;
+    border: $border-medium;
+    border-radius: 6px;
+    box-shadow: $shadow-small;
+    animation: cardIn 0.4s ease-out;
+}
+
+.leaveSave { animation: leaveSave 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+.leaveSkip { animation: leaveSkip 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+
+.head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: $spacing-md;
+}
+
+// small square crop of the screenshot; tap = full size
+.thumbBtn {
+    position: relative;
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    border: 2px solid $black;
+    border-radius: 6px;
+    overflow: hidden;
+    background: $black;
+    cursor: zoom-in;
+
+    &:hover .expand { background: $orange; color: $white; }
+}
+
+.thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+
+// the "make bigger" icon in the corner says it opens
+.expand {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 18px;
+    height: 18px;
+    padding: 3px;
+    border-radius: 4px;
+    background: $white;
+    color: $black;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    svg { display: block; width: 100%; height: 100%; }
+}
+
+.why {
+    min-width: 0;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: mix($orange, $white, 18%);
+    color: $dark-orange;
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+
+    // smallest phones: text only, so it stays on one line next to the thumbnail
+    @media (max-width: 379px) {
+        svg { display: none; }
+    }
+}
+
+.match {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: $black;
+}
+
+.divider {
+    margin: 0 6px;
+    opacity: 0.35;
+    font-weight: 400;
+}
+
+// the event it'll be saved under (set at upload; changing it is V2)
+.eventLine {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $dark-gray;
+}
+
+// About stays closed until you want it
+.addNote {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 2px 0;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $black;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover { color: $orange; }
+}
+
+// ── fields ──
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+// same as the Profile form labels
+.label {
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: $black;
+}
+
+// same as the Profile form inputs
+.input {
+    @include input-styled;
+    border: 2.5px solid $black;
+}
+
+.textarea {
+    resize: vertical;
+    line-height: 1.4;
+}
+
+// ── errors: same as the Profile form ──
+.required {
+    color: $error-red;
+    position: relative;
+    bottom: 4px;
+    left: 2px;
+}
+
+.input.error {
+    border-color: $error-red;
+    background: $error-bg;
+}
+
+.errorMessage {
+    display: flex;
+    align-items: flex-start;
+    margin-top: -2px;
+    color: $error-red;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+// "OR" between Phone and Instagram, like Profile
+.orDivider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: -4px 0;
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba($black, 0.15);
+    }
+
+    span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: $dark-gray;
+    }
+}
+
+.orDividerError {
+    span { color: $error-red; }
+
+    &::before,
+    &::after { background: rgba($error-red, 0.5); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(5px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(2px); }
+}
+
+.shake { animation: shake 0.4s ease-out; }
+
+// ── actions ──
+.saveBtn {
+    @include cta-primary;
+    width: 100%;
+    margin-top: $spacing-sm;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+// not ready yet (missing name or contact): same muted look as Profile's button,
+// but still tappable → shakes the missing field
+.saveBtn.saveBtnWaiting {
+    background-color: #E1D1BD;
+    color: $black;
+
+    &:hover,
+    &:active {
+        background-color: #E1D1BD;
+        transform: none;
+    }
+}
+
+.skipLink {
+    align-self: center;
+    margin-top: -$spacing-sm; // tucked close to the button
+    background: none;
+    border: none;
+    padding: 4px;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $black;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover { color: $orange; }
+}
+
+// ── all reviewed: the done card ──
+.doneCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; // ✓ + "All Done!" centered in the card
+    min-height: 360px;       // dev "All Done" view (real: as tall as the last Meet card)
+    box-sizing: border-box;  // so the measured height matches exactly
+    padding: 2.25rem 1.25rem 2rem;
+    background: $white;
+    border: $border-medium;
+    border-radius: 6px;
+    box-shadow: $shadow-small;
+    text-align: center;
+    // no entrance: it was already underneath, the last card flies off to reveal it
+}
+
+// the last Meet card, flying off on top of the All Done card
+.flyOver {
+    position: absolute;
+    top: 6px; // same spot as the card in the deck
+    left: 0;
+    right: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.doneCheck {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 2px solid $black;
+    background: $green;
+    color: $white;
+    animation: donePop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s both; // once the last card has flown off
+
+    svg { width: 30px; height: 30px; }
+}
+
+// same burst as Upload's Added tile, bigger
+.doneSpark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: doneBurst 1.2s ease-out 0.65s forwards; // at the peak of the pop
+
+    &:nth-of-type(4n + 1) { background: $green; }
+    &:nth-of-type(4n + 2) { background: $orange; }
+    &:nth-of-type(4n + 3) { background: #ffc53d; }
+    &:nth-of-type(4n + 4) { background: $black; }
+}
+
+@keyframes donePop {
+    0%   { transform: scale(0.4); }
+    45%  { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+@keyframes doneBurst {
+    0%   { opacity: 1; transform: rotate(var(--a)) translateY(-22px) scale(1); }
+    75%  { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(-64px) scale(0.4); }
+}
+
+.doneTitle {
+    margin: $spacing-md 0 0;
+    font-family: $font-mono;
+    font-size: 1.4rem;
+    color: $black;
+    animation: doneTitleIn 0.45s ease-out 1s both; // as the sparks fade
+}
+
+@keyframes doneTitleIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+// ── full-size screenshot overlay ──
+.viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 3000; // above the bottom nav
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-md;
+    background: rgba(mix($black, #000, 45%), 0.94); // deep navy, darker than the toast
+    cursor: zoom-out;
+    touch-action: none; // no scroll behind it (never lock body overflow)
+    animation: viewerIn 0.2s ease-out;
+}
+
+@keyframes viewerIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes viewerImgIn {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes viewerOut {
+    to { opacity: 0; }
+}
+
+.viewerImg {
+    max-width: 100%;
+    max-height: 90dvh;
+    border: 2px solid $white;
+    border-radius: 8px;
+    animation: viewerImgIn 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+// closing: everything fades out together
+.viewerClosing {
+    animation: viewerOut 0.18s ease forwards;
+}
+
+// phones keep the X; desktop closes by click or Esc
+.viewerClose {
+    display: none;
+    position: absolute;
+    top: $spacing-md;
+    right: $spacing-md;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: $white;
+    color: $black;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    @media (max-width: 767px) { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .shake,
+    .viewer,
+    .viewerImg,
+    .viewerClosing,
+    .doneCard,
+    .doneCheck,
+    .doneSpark,
+    .doneTitle { animation: none; }
+
+    .leaveSave,
+    .leaveSkip { animation: fadeOut 0.2s ease forwards; }
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; }
+}

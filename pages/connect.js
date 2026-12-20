@@ -2,12 +2,14 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useStorage } from "../hooks/useStorage";
 import { useAuth } from '../hooks/useAuth'
+import ConnectTitle from "../components/ConnectTitle";
 
 import Header from "../components/Header";
 import ScanQR from "../components/ScanQR";
 import ShowQR from "../components/ShowQR";
 import DevModeToggle from "../components/profile/DevModeToggle";
 import ScanSuccessModal from "../components/ScanSuccessModal";
+import UploadScreenshots from "../components/UploadScreenshots";
 import { EVENTS } from "../constants/events";
 
 import styles from "../styles/pages/Connect.module.scss";
@@ -67,6 +69,26 @@ const SCAN_DEV_DEFAULT = {
     whatToDo: false,
 };
 
+// Upload dev views — only one on at a time
+const UPLOAD_DEV_OPTIONS = [
+    { key: "picked", label: "Picked" },
+    { key: "reading", label: "Reading" },
+    { key: "someReview", label: "Some To Review" },
+    { key: "allUnreadable", label: "All Unreadable" },
+    { key: "couldntRead", label: "Couldn't Read" },
+];
+
+const UPLOAD_DEV_DEFAULT = {
+    picked: false,
+    reading: false,
+    someReview: false,
+    allUnreadable: false,
+    couldntRead: false,
+};
+
+// Which screen Connect shows, from ?tab= in the URL
+const TAB_IDS = ['show', 'scan', 'upload'];
+
 export default function ConnectPage({ onDropdownToggle }) {
     const router = useRouter();
     const { profile, isReady } = useStorage();
@@ -82,6 +104,7 @@ export default function ConnectPage({ onDropdownToggle }) {
     const [isMobile, setIsMobile] = useState(false);
     const [devMode, setDevMode] = useState(DEV_DEFAULT);
     const [scanDevMode, setScanDevMode] = useState(SCAN_DEV_DEFAULT);
+    const [uploadDevMode, setUploadDevMode] = useState(UPLOAD_DEV_DEFAULT);
     const [mounted, setMounted] = useState(false);
     const { user } = useAuth()
 
@@ -90,8 +113,8 @@ export default function ConnectPage({ onDropdownToggle }) {
 
     const [activeTab, setActiveTab] = useState(() => {
         if (typeof window !== 'undefined') {
-            const params = new URLSearchParams(window.location.search);
-            return params.get('tab') === 'scan' ? 'scan' : 'show';
+            const t = new URLSearchParams(window.location.search).get('tab');
+            return TAB_IDS.includes(t) ? t : 'show';
         }
         return 'show';
     });
@@ -125,7 +148,7 @@ export default function ConnectPage({ onDropdownToggle }) {
 
     useEffect(() => {
         const tab = router.query.tab;
-        if (tab === 'show' || tab === 'scan') {
+        if (TAB_IDS.includes(tab)) {
             setActiveTab(tab);
         }
     }, [router.query.tab]);
@@ -206,8 +229,38 @@ export default function ConnectPage({ onDropdownToggle }) {
                 />
             )}
 
+            {/* DEV MODE ONLY — hidden in production */}
+            {process.env.NODE_ENV === "development" && activeTab === "upload" && (
+                <DevModeToggle
+                    devMode={uploadDevMode}
+                    setDevMode={(updated) => {
+                        const changedKey = Object.keys(updated).find(k => updated[k] !== uploadDevMode[k]);
+                        // one view at a time: turning one on turns the others off
+                        setUploadDevMode({ ...UPLOAD_DEV_DEFAULT, [changedKey]: updated[changedKey] });
+                    }}
+                    onClear={() => setUploadDevMode(UPLOAD_DEV_DEFAULT)}
+                    options={UPLOAD_DEV_OPTIONS}
+                />
+            )}
+
             <div className={`${styles.content} ${activeTab === 'scan' ? styles['content--scan'] : ''}`}>
-                {activeTab === "scan" ? (
+                {activeTab === "upload" ? (
+                    <>
+                        <h1 className={styles.pageTitle}>Upload</h1>
+                        <div className={styles.centerWrapper}>
+                            <UploadScreenshots
+                                selectedEvent={selectedEvent}
+                                isMobile={isMobile}
+                                showEventDrawer={showEventDrawer}
+                                onEventChange={handleEventChange}
+                                onDropdownToggle={onDropdownToggle}
+                                onOpenDrawer={handleOpenDrawer}
+                                onCloseDrawer={handleCloseDrawer}
+                                devMode={process.env.NODE_ENV === "development" ? uploadDevMode : {}}
+                            />
+                        </div>
+                    </>
+                ) : activeTab === "scan" ? (
                     <ScanQR
                         key="scan"
                         user={user}
@@ -229,7 +282,7 @@ export default function ConnectPage({ onDropdownToggle }) {
                     />
                 ) : (
                     <>
-                        <h1 className={styles.pageTitle}>Show QR</h1>
+                        <ConnectTitle active="show" variant="words" titleClassName={styles.pageTitle} />
                         <div className={styles.centerWrapper}>
                             <ShowQR
                                 currentProfile={devProfile}

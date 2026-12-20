@@ -1,0 +1,73 @@
+@import '../variables';
+
+.wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: $spacing-md;
+}
+
+.active,
+.faded {
+    transition: opacity $transition-fast;
+}
+
+.active {
+    cursor: default;
+}
+
+.faded {
+    opacity: 0.18;
+    font-weight: normal !important;
+}
+
+.dark {
+    .active { color: $white; }   // add this line
+    .faded { color: $white; }
+    .iconBtn { border-color: rgba($white, 0.4); color: rgba($white, 0.6); }
+}
+
+// desktop only: hovering the faded title swaps the two looks
+@media (hover: hover) {
+    .faded:hover { opacity: 1; }
+    .faded:hover .fadedBtn { font-weight: 700 !important; }
+    .wrap:has(.faded:hover) .active { opacity: 0.25; font-weight: 400; }
+}
+
+.fadedBtn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-weight: 400;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+// A: faded round icon button
+.iconBtn {
+    align-self: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 2px solid rgba($black, 0.3);
+    border-radius: 50%;
+    color: rgba($black, 0.45);
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    svg { width: 18px; height: 18px; }
+
+    &:hover { border-color: $orange; color: $orange; }
+}
+
+// for the black Scan screen (next step)
+.dark {
+    .faded { color: $white; }
+    .iconBtn { border-color: rgba($white, 0.4); color: rgba($white, 0.6); }
+}

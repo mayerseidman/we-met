@@ -1,0 +1,377 @@
+@import '../variables';
+
+.upload {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+}
+
+.subtitle {
+    margin: 0 0 $spacing-sm;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: $medium-gray;
+    text-align: center;
+    text-wrap: pretty;
+}
+
+.primaryBtn {
+    @include cta-primary;
+    width: 100%;
+}
+
+// ── Picked screenshots ─────────────────────────────────────────
+.pickedSection {
+    display: flex;
+    flex-direction: column;
+}
+
+.pickedRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+// quiet link-style button (inner app = navy link)
+.pickAgain {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $black;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+
+    &:hover { color: $orange; }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-sm;
+}
+
+.thumbWrap {
+    position: relative;
+}
+
+.thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border: 2px solid $black;
+    border-radius: 6px;
+    transition: opacity $transition-fast;
+}
+
+.thumbBusy .thumb {
+    opacity: 0.45;
+}
+
+.spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border: 3px solid rgba($white, 0.5);
+    border-top-color: $orange;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+// ── Badges (on thumbnails + in the key) ────────────────────────
+.badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid $black;
+    background: $white; // shows through the icon's cut-out ✓ / ! / ✕
+
+    // Remix filled-circle icon fills the whole badge
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+.clean { color: $green; }
+.review { color: $orange; }
+.unreadable { color: $medium-gray; }
+.failed { color: $dark-gray; }
+
+// same badge, smaller and in the flow (not pinned to a corner)
+.badgeSm {
+    position: relative; // in the flow, but holds the sparks + pulse ring
+    top: auto;
+    right: auto;
+    width: 20px;
+    height: 20px;
+    border-width: 0.25px;
+}
+
+
+
+
+// ── Key: three small stat tiles above the thumbnails ───────────
+.keyTiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $spacing-sm;
+    margin-bottom: $spacing-lg; // extra room so the thumbnails can breathe
+}
+
+.keyTile {
+    min-width: 0;
+    padding: 0.5rem 0.4rem;
+    background: $white;
+    border: $border-medium;
+    border-radius: 6px;
+    text-align: center;
+    // no box-shadow → reads as info, not a button
+}
+
+.keyTop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.keyCount {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    color: $black;
+}
+
+.keySub {
+    margin-top: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark-gray;
+}
+
+// a zero tile: still a solid tile, just quieter
+.keyTileEmpty {
+    border-color: rgba($black, 0.55);
+
+    .keyCount,
+    .keySub { color: rgba($black, 0.65); }
+
+    .badgeSm { opacity: 0.75; }
+}
+
+// ── When it's done (only tiles with a count, never Unreadable):
+//    Added ✓ pops and bursts, then Needs Review ! sends out a pulse ring twice ──
+.spark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+
+    &:nth-of-type(4n + 1) { background: $green; }
+    &:nth-of-type(4n + 2) { background: $orange; }
+    &:nth-of-type(4n + 3) { background: #ffc53d; }
+    &:nth-of-type(4n + 4) { background: $black; }
+}
+
+@keyframes keyPop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.45); }
+    100% { transform: scale(1); }
+}
+
+@keyframes keyBurst {
+    0%   { opacity: 1; transform: rotate(var(--a)) translateY(-8px) scale(1); }
+    70%  { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(-34px) scale(0.4); }
+}
+
+@keyframes keyRing {
+    0%   { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 0; transform: scale(2.3); }
+}
+
+.keyDone .keyTile:not(.keyTileEmpty) {
+    .badgeSm.clean {
+        animation: keyPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s;
+    }
+
+    .spark {
+        animation: keyBurst 0.8s ease-out 0.15s forwards;
+    }
+
+    .badgeSm.review::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: 50%;
+        border: 2px solid $orange;
+        opacity: 0;
+        pointer-events: none;
+        animation: keyRing 1s ease-out 0.5s 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .keyDone .keyTile:not(.keyTileEmpty) {
+        .badgeSm.clean,
+        .spark,
+        .badgeSm.review::after { animation: none; }
+    }
+}
+
+// small phones (~350px): tighter tiles so the labels fit on one line
+@media (max-width: 380px) {
+    .keyTile { padding: 0.45rem 0.25rem; }
+    .keySub { font-size: 0.65rem; }
+
+    .badgeSm {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: (-$spacing-sm) 0 $spacing-sm; // pulled up from the tiles, close to the images
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $black;
+}
+
+.hintIcon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+// ── One button the whole way; doubles as a progress bar ───────
+.addBtn {
+    position: relative;
+    overflow: hidden;
+    margin-top: $spacing-sm;
+    transition: color 0.3s ease, background-color 0.3s ease;
+
+    span {
+        position: relative; // keep the text above the fill
+        z-index: 1;
+    }
+}
+
+// working: looks inactive (pale), and the orange fills back in as it goes
+.primaryBtn.addBtnBusy {
+    cursor: default;
+    background: mix($orange, $white, 30%);
+    color: $black;
+
+    &:hover,
+    &:active {
+        background: mix($orange, $white, 30%);
+        transform: none;
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--progress, 0%);
+        background: $orange;
+        transition: width 0.3s ease;
+    }
+}
+
+// done with some to review: back to full color, one small pop in time with the ! pulse
+@keyframes btnReady {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+.addBtnReady {
+    animation: btnReady 0.45s ease-out 0.5s;
+}
+
+@keyframes btnTextIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.btnTextIn {
+    display: inline-block;
+    animation: btnTextIn 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btnTextIn { animation: none; }
+}
+
+// ── Button + "Later" link ──────────────────────────────────────
+.endBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-sm;
+}
+
+@keyframes laterRise {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.endBox .laterLink {
+    animation: laterRise 0.35s ease-out 0.6s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .addBtnReady,
+    .endBox .laterLink { animation: none; }
+}
+
+.laterLink {
+    background: none;
+    border: none;
+    padding: 4px;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $black;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover { color: $orange; }
+}
