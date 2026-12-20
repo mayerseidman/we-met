@@ -7,7 +7,7 @@
     right: 0;
     bottom: 0;
     background-color: rgba(0, 0, 0, 0.5);
-    z-index: 999;
+    z-index: 1100;
     animation: fadeIn 0.2s ease-out;
 }
 
@@ -46,18 +46,13 @@
     right: 0;
     margin: 0 auto;
     width: 100%;
-    max-width: 400px;
-
-    @media (min-width: 768px) {
-        max-width: 320px;
-    }
 
     background-color: $cream;
     border-top: 3px solid $black;
     border-left: 3px solid $black;
     border-right: 3px solid $black;
     border-radius: 12px 12px 0 0;
-    z-index: 1000;
+    z-index: 1101;
     max-height: 70vh;
     overflow: hidden;
     display: flex;
