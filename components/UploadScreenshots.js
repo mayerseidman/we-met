@@ -323,10 +323,10 @@ export default function UploadScreenshots({
                                 <span className={`${styles.badge} ${styles.badgeSm} ${styles.failed} ${styles.hintIcon}`}>
                                     {BADGE.failed}
                                 </span>
-                                {failWhy === 'limit' ? 'Daily limit reached. Try again tomorrow.' :
-                                 failWhy === 'offline' ? "You're offline. Try again once you're connected." :
-                                 failedCount === n ? "These didn't go through. Try again later." :
-                                 `${failedCount} didn't go through. Try again later.`}
+                                {failWhy === 'limit' ? 'Daily limit hit. Try tomorrow.' :
+                                 failWhy === 'offline' ? "You're offline." :
+                                 failedCount === n ? "These didn't go through." :
+                                 `${failedCount} didn't go through.`}
                             </p>
                         )}
                         <button
