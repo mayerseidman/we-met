@@ -85,6 +85,10 @@ const REASON_ICON = {
     ),
 };
 
+// chip text for "found a name but no phone or Instagram" (parser says 'Add a way to reach them')
+const REASON_LABEL = 'Add Their Contact Info';
+const reasonText = (reason) => reason === 'Add a way to reach them' ? REASON_LABEL : titleCase(reason);
+
 const toForm = (r) => ({
     name: r.name || '',
     instagram: r.instagram || r.instagrams?.[0] || '',
@@ -120,6 +124,7 @@ export default function Review() {
         setTimeout(() => { setViewer(false); setViewerClosing(false); }, 180);
     };
     const [finished, setFinished] = useState(null); // { saved, height } once the last card is done
+    const [doneFading, setDoneFading] = useState(false); // All Done card fades out before Meets
     const deckRef = useRef(null); // to make the All Done card as tall as the last Meet card
     const [showNote, setShowNote] = useState(false); // About opens from "+ Add a note"
     const [devMode, setDevMode] = useState(REVIEW_DEV_DEFAULT);
@@ -149,14 +154,16 @@ export default function Review() {
         setShowNote(false);
     }, [devKey]);
 
-    // all done → enjoy the moment, then on to Meets (dev views stay put)
+    // all done → enjoy the moment, fade the card out, then on to Meets (dev views stay put)
     useEffect(() => {
+        setDoneFading(false);
         if (!finished || devKey) return;
-        const t = setTimeout(() => {
+        const fade = setTimeout(() => setDoneFading(true), DONE_PAUSE_MS - 400);
+        const go = setTimeout(() => {
             router.push('/meets');
             if (finished.saved) toast(`${plural(finished.saved, 'Meet')} Added`, { delay: 300 });
         }, DONE_PAUSE_MS);
-        return () => clearTimeout(t);
+        return () => { clearTimeout(fade); clearTimeout(go); };
     }, [finished]);
 
     // Esc closes the screenshot overlay
@@ -219,7 +226,7 @@ export default function Review() {
                 setForm(toForm(dev.review));
                 setShowNote(false);
                 setTried(false);
-        setTouched({});
+                setTouched({});
             }, LEAVE_MS + 250);
             return;
         }
@@ -243,7 +250,7 @@ export default function Review() {
             setShowNote(false);
             setShake(null);
             setTried(false);
-        setTouched({});
+            setTouched({});
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }, LEAVE_MS);
     };
@@ -333,7 +340,7 @@ export default function Review() {
                     {reason && (
                         <span className={styles.chip}>
                             {REASON_ICON[reason]}
-                            {titleCase(reason)}
+                            {reasonText(reason)}
                         </span>
                     )}
                     {match ? (
@@ -410,7 +417,7 @@ export default function Review() {
                 // all reviewed: the All Done card was underneath; the last card flies off on top of it
                 <div className={styles.deck}>
                 <div
-                    className={styles.doneCard}
+                    className={`${styles.doneCard} ${doneFading ? styles.doneFading : ''}`}
                     // same height as the last Meet card (deck height minus its 6px top padding)
                     style={finished.height ? { minHeight: finished.height - 6 } : undefined}
                 >

@@ -279,7 +279,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin: -4px 0;
+    margin: 4px 0 -4px;
 
     &::before,
     &::after {
@@ -377,6 +377,15 @@
     right: 0;
     z-index: 2;
     pointer-events: none;
+}
+
+// the All Done card fades out just before going to Meets
+.doneFading {
+    animation: doneFadeOut 0.4s ease forwards;
+}
+
+@keyframes doneFadeOut {
+    to { opacity: 0; transform: translateY(-6px); }
 }
 
 .doneCheck {
