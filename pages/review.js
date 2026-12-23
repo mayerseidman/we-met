@@ -15,14 +15,6 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const LEAVE_MS = 500; // how long the card takes to fly off
 const DONE_PAUSE_MS = 3200; // from tapping Save on the last card to going to Meets
 
-// "Already in your Meets?" → "Already In Your Meets?"
-const titleCase = (str) => str.replace(/(^|\s)(\S)/g, (_, sp, ch) => sp + ch.toUpperCase());
-
-const ExpandIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
-    </svg>
-);
 
 // ── DEV MODE: fake cards so every state can be checked without using up real reviews ──
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -68,26 +60,21 @@ const REVIEW_DEV_OPTIONS = [
 
 const REVIEW_DEV_DEFAULT = { whoIsThis: false, duplicate: false, ready: false, lastCard: false, allDone: false };
 
-// small icon inside the reason chip
-const REASON_ICON = {
-    'Who is this?': (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4" />
-            <circle cx="12" cy="17" r="0.6" fill="currentColor" />
-        </svg>
-    ),
-    'Already in your Meets?': (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="8" y="8" width="12" height="12" rx="2" />
-            <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
-        </svg>
-    ),
-};
+// the only chip we show: duplicates (the fields already show what's missing for the rest)
+const DuplicateIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="8" y="8" width="12" height="12" rx="2" />
+        <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+    </svg>
+);
 
-// chip text for "found a name but no phone or Instagram" (parser says 'Add a way to reach them')
-const REASON_LABEL = 'Add Their Contact Info';
-const reasonText = (reason) => reason === 'Add a way to reach them' ? REASON_LABEL : titleCase(reason);
+const PhotoIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <circle cx="9" cy="10" r="1.8" />
+        <path d="M21 16l-5-5-9 9" />
+    </svg>
+);
 
 const toForm = (r) => ({
     name: r.name || '',
@@ -324,43 +311,34 @@ export default function Review() {
                 leaving === 'skip' ? styles.leaveSkip : '',
             ].join(' ')}
         >
-            <div className={styles.head}>
-                {review.thumb && (
-                    <button
-                        type="button"
-                        className={styles.thumbBtn}
-                        onClick={() => setViewer(true)}
-                        aria-label="See the screenshot"
-                    >
-                        <img src={review.thumb} alt="" className={styles.thumb} />
-                        <span className={styles.expand}><ExpandIcon /></span>
-                    </button>
-                )}
-                <div className={styles.why}>
-                    {reason && (
-                        <span className={styles.chip}>
-                            {REASON_ICON[reason]}
-                            {reasonText(reason)}
-                        </span>
-                    )}
-                    {match ? (
-                        // duplicate: the Meet you already have, and where you have it from
+            {isDuplicate && (
+                // duplicate: say so, and show the Meet you already have + where you have it from
+                <div className={styles.dupHead}>
+                    <span className={styles.chip}><DuplicateIcon />Already In Your Meets?</span>
+                    {match && (
                         <p className={styles.match}>
                             {match.name}
                             {match.event && <><span className={styles.divider}>|</span>{match.event}</>}
                         </p>
-                    ) : (
-                        form.event && <p className={styles.eventLine}>{form.event}</p>
                     )}
                 </div>
-            </div>
+            )}
 
             <div className={styles.fields}>
-                <label className={styles.field}>
-                    <span className={styles.label}>Name<span className={styles.required}>*</span></span>
-                    {input('name', "What's their name?", nameError, 'name')}
+                <div className={styles.field}>
+                    <div className={styles.labelRow}>
+                        <label htmlFor="review-name" className={styles.label}>
+                            Name<span className={styles.required}>*</span>
+                        </label>
+                        {review.thumb && (
+                            <button type="button" className={styles.shotLink} onClick={() => setViewer(true)}>
+                                <PhotoIcon />View Screenshot
+                            </button>
+                        )}
+                    </div>
+                    {input('name', "What's their name?", nameError, 'name', { id: 'review-name' })}
                     {nameError && <span className={styles.errorMessage}>Name required :)</span>}
-                </label>
+                </div>
 
                 <label className={styles.field}>
                     <span className={styles.label}>Phone</span>
@@ -407,7 +385,9 @@ export default function Review() {
         <div className={styles.page}>
             <h1 className={styles.title}>Review Meets</h1>
             <div className={styles.progressHead}>
-                <span className={styles.counter}>{vIdx + 1} of {total}</span>
+                <span className={styles.counter}>
+                    {form.event ? `${form.event} · ` : ''}{vIdx + 1} of {total}
+                </span>
                 <div className={styles.bar}>
                     <span className={styles.barFill} style={{ width: `${(doneCount / total) * 100}%` }} />
                 </div>
